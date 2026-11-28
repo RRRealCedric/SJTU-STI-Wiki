@@ -4,6 +4,8 @@ import { onBeforeUnmount, onMounted, ref } from 'vue'
 let observer: IntersectionObserver | undefined
 let frame = 0
 let cleanup = () => {}
+let introTimer = 0
+let fallbackTimer = 0
 const isDark = ref(false)
 const pathsOpen = ref(false)
 const introDone = ref(false)
@@ -23,9 +25,6 @@ onMounted(() => {
   if (!root) return
 
   const introStartedAt = performance.now()
-  let introTimer = 0
-  let fallbackTimer = 0
-
   const releaseIntro = () => {
     const remaining = Math.max(0, 900 - (performance.now() - introStartedAt))
     window.clearTimeout(introTimer)
