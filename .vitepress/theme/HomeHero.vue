@@ -26,14 +26,14 @@ onMounted(() => {
 
   const introStartedAt = performance.now()
   const releaseIntro = () => {
-    const remaining = Math.max(0, 900 - (performance.now() - introStartedAt))
+    const remaining = Math.max(0, 1200 - (performance.now() - introStartedAt))
     window.clearTimeout(introTimer)
     introTimer = window.setTimeout(() => { introDone.value = true }, remaining)
   }
 
   if (video) {
     video.addEventListener('canplay', releaseIntro, { once: true })
-    fallbackTimer = window.setTimeout(() => { introDone.value = true }, 2400)
+    fallbackTimer = window.setTimeout(() => { introDone.value = true }, 3200)
   } else {
     introDone.value = true
   }
