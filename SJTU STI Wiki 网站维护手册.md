@@ -4,7 +4,7 @@ tags:
   - sjtu-sti-wiki
   - 网站维护
 created: 2026-08-30
-updated: 2026-08-30
+updated: 2026-12-12
 status: active
 source: "SJTU STI Wiki 当前仓库结构与发布流程"
 owner: 校团委科创协会
@@ -23,9 +23,9 @@ sensitivity: public
 | --- | --- | --- | --- |
 | 修改普通文章文案 | 对应的 `.md` 文件 | GitHub 网页编辑或本地编辑 | 低 |
 | 修改首页文案 | `index.md` | 本地编辑并预览 | 中 |
-| 修改导航、侧栏、站点名称 | `.vitepress/config.mts` | 本地编辑并构建 | 中 |
-| 修改字体、颜色、间距、响应式排版 | `.vitepress/theme/custom.css` | 本地编辑并检查桌面与手机 | 高 |
-| 修改 Logo 或首页背景 | `public/`、配置文件和 CSS | 本地替换并检查资源路径 | 高 |
+| 修改导航、侧栏、站点名称 | `site/catalog.mjs`、`site/layout.mjs` | 本地编辑并构建 | 中 |
+| 修改字体、颜色、间距、响应式排版 | `site/assets/*.css` | 本地编辑并检查桌面与手机 | 高 |
+| 修改 Logo 或首页背景 | `site/icons.mjs`、`site/assets/` | 本地预览并检查动效 | 高 |
 | 新增文章 | 新建 `.md`，必要时修改侧栏 | 本地编辑并构建 | 中 |
 | 修改采访、授权或发布规则 | 项目章程、编辑规范或内部流程 | 先完成内部确认 | 高 |
 
@@ -50,12 +50,11 @@ sensitivity: public
 
 ### 不要手工修改
 
-- `.vitepress/dist/`：构建生成的网页，每次构建都会重建。
-- `.vitepress/cache/`：本地缓存。
+- `dist/`：构建生成的网页，每次构建都会重建。
 - `node_modules/`：安装的依赖。
 - `package-lock.json`：除非安装或升级依赖，否则不要手工编辑。
 
-上述目录已经被 Git 忽略，不应出现在提交中。
+生成目录和依赖目录已被 Git 忽略。变更依赖时，随 `package.json` 一起提交锁文件。
 
 ## 文件地图
 
@@ -63,7 +62,7 @@ sensitivity: public
 
 | 文件或目录 | 用途 |
 | --- | --- |
-| `index.md` | 公网首页，包括首屏、六项原则、三条路径和贡献入口 |
+| `index.md` | 首屏文案和六项自查问题 |
 | `draft/*.md` | 面向学生的路径指南、资源地图、工具和案例索引 |
 | `SJTU STI Survival Manual 大纲.md` | 整本手册的内容框架 |
 | `SJTU STI Wiki 项目章程.md` | 项目使命、范围、角色和决策机制 |
@@ -73,11 +72,12 @@ sensitivity: public
 
 | 文件或目录 | 用途 |
 | --- | --- |
-| `.vitepress/config.mts` | 站点名称、导航、侧栏、搜索、Logo 和 GitHub 链接 |
-| `.vitepress/theme/custom.css` | 首页和正文的全部视觉样式、桌面和手机断点 |
-| `.vitepress/theme/index.ts` | 加载 VitePress 默认主题和自定义 CSS |
-| `.vitepress/wiki-links.mts` | 将 Obsidian `[[双链]]` 转换为网页链接 |
-| `public/` | Logo、首页背景等公开静态资源 |
+| `site/catalog.mjs` | 公开文章清单、栏目顺序、站点路径和仓库地址 |
+| `site/home.mjs`、`site/layout.mjs` | 首页、导航和阅读页模板 |
+| `site/markdown.mjs` | 解析 Obsidian `[[双链]]`、标题、提示块和搜索内容 |
+| `site/build.mjs` | 校验站内链接，生成静态网页、搜索索引及站点地图 |
+| `site/assets/` | 随网站发布的 CSS 和浏览器脚本 |
+| `site/icons.mjs` | 站点标记和图标 |
 | `.github/workflows/deploy.yml` | GitHub Pages 自动构建和发布流程 |
 | `package.json` | 本地预览和构建命令 |
 
@@ -108,7 +108,7 @@ npm install
 
 ### 开始修改
 
-先同步远程内容：
+已关联远程分支时，先同步远程内容。
 
 ```bash
 git pull --ff-only
@@ -144,42 +144,28 @@ npm run docs:build
 
 ## 如何修改首页文案
 
-首页位于 `index.md`，分为两部分。
+首页文字集中在 `index.md` 和 `site/home.mjs`，栏目名称由 `site/catalog.mjs` 统一提供。
 
 ### 首屏文案
 
-文件开头的 `hero` 区域控制主标题、副标题、说明和按钮：
+在 `index.md` 开头的 YAML 中修改标题与导语。保留标题的两行结构。
 
 ```yaml
-hero:
-  name: 交大科创生存手册
-  text: 自觉 · 自知 · 自洽
-  tagline: 知道自己在做什么，为什么这么做，以及是否真正愿意继续。
-  actions:
-    - theme: brand
-      text: 完成六项自查
-      link: /#six-principles
+title: 交大科创生存手册
+headline:
+  - Look for and start
+  - your own journey
+intro: 关于科创——知道自己在做什么，为什么这么做，以及是否真正愿意继续。
 ```
 
-修改时注意：
-
-- `name` 应始终保留正式名称。
-- `text` 是首页核心命题，不要写成宣传口号。
-- `tagline` 最好控制在一到两行。
-- 站内按钮路径以 `/` 开头，不要手工加入 `/SJTU-STI-Wiki/`。
-- 修改按钮锚点时，目标元素的 `id` 必须同步修改。
+保留正式名称。导语在第一个中文逗号后换行，修改后检查手机上的断句。
 
 ### 首页正文
 
-`---` 之后是首页 HTML，当前顺序为：
-
-1. 六项原则 `principles-section`。
-2. 三条路径 `home-intro`。
-3. 知识生产方法 `home-band`。
-4. 行动工具 `home-links`。
-5. 公开贡献说明 `home-contribute`。
-
-修改文字时保留现有标签和 `class`。例如，只修改 `<p>` 中的文字，不要误删对应的 `</p>`。
+1. 在 `index.md` 的 `principles` 中编辑自觉、自知、自洽。每组保留两个问题。
+2. 在 `site/catalog.mjs` 中编辑三条路径和行动工具的 `label` 和 `detail`。
+3. 在 `site/home.mjs` 的 `quick` 中维护常用模板，名称要和模板库的二级标题一致。
+4. 知识来源、经验边界与贡献说明见 [[SJTU STI Wiki 首页]]，可从行动工具的“关于手册”进入。
 
 涉及区块增删、顺序变化或标签调整时，必须检查桌面端和手机端。
 
@@ -241,51 +227,39 @@ sensitivity: public
 2. 复制同类文章的 YAML 字段和正文结构。
 3. 设置 `sensitivity: public` 前完成公开性检查。
 4. 从至少一篇相关页面添加 `[[双链]]`，避免形成孤立页面。
-5. 如果需要出现在侧栏，在 `.vitepress/config.mts` 的 `sidebar` 中增加入口。
+5. 在 `site/catalog.mjs` 的相应分组中登记文章。未登记的文章不会进入网页或搜索索引。
 6. 运行 `npm run docs:build` 检查路径和链接。
 
 文件名修改会改变公网地址。已经公开的文章不要随意改名；确需改名时，应同步修改所有双链、导航和外部引用。
 
 ## 如何修改导航和侧栏
 
-打开 `.vitepress/config.mts`：
+文章页侧栏、上一篇与下一篇均按 `site/catalog.mjs` 中的 `sections` 排序。本页目录从二三级标题生成。顶部导航和 GitHub 编辑入口位于 `site/layout.mjs`。
 
-- `nav` 控制顶部导航。
-- `sidebar` 控制文章页左侧目录。
-- `outline` 控制右侧本页目录。
-- `socialLinks` 和 `editLink` 控制 GitHub 入口。
+新增文章时，在对应分组的 `pages` 中增加一项。
 
-新增站内链接时使用：
-
-```ts
-{ text: '显示名称', link: '/draft/文件名' }
+```js
+{ key: 'example', label: '显示名称', file: 'draft/文件名' }
 ```
 
-不要包含 `.md`，也不要加入 GitHub Pages 的仓库前缀。修改配置后必须重启或确认本地开发服务器已自动重启。
+`key` 必须唯一。`file` 使用仓库相对路径，省略 `.md` 和 GitHub Pages 前缀。内部材料不可登记。新增文章后重启预览以更新文件监听列表。
 
 ## 如何修改排版和视觉
 
-全部自定义样式位于 `.vitepress/theme/custom.css`。
+样式按用途分在 `site/assets/` 的三个文件中。
 
 ### 常用区域
 
-| CSS 选择器 | 控制内容 |
+| 文件 | 控制内容 |
 | --- | --- |
-| `:root`、`.dark` | 明暗主题的颜色、字体和尺寸变量 |
-| `.VPHero` | 首页首屏背景、尺寸和构图 |
-| `.principles-section` | 六项原则整体区域 |
-| `.principle-groups`、`.principle-group` | 六项原则的三列或单列布局 |
-| `.path-grid`、`.path-item` | 科研、创赛、创业三条路径 |
-| `.home-band` | 事实、经验和建议区域 |
-| `.home-links` | 行动工具入口 |
-| `.home-contribute` | 页面底部公开贡献区域 |
-| `@media (max-width: 959px)` | 平板和窄屏布局 |
-| `@media (max-width: 720px)` | 手机布局 |
+| `common.css` | 字体、主题变量、顶部导航、搜索和菜单 |
+| `home.css` | 首页四幕布局、按钮和进度条 |
+| `reader.css` | 文章正文、目录、表格与提示块 |
 
 ### 修改原则
 
 - 优先修改已有 CSS 变量，不要在多处重复写颜色。
-- 卡片圆角不超过 `8px`。
+- 首页使用深色背景，阅读页同时支持深浅色主题。
 - 不使用外部字体服务，避免访问受限时排版失效。
 - 不让标题、按钮或背景图互相遮挡。
 - 固定格式元素使用稳定尺寸，避免内容变化造成页面跳动。
@@ -298,32 +272,18 @@ sensitivity: public
 
 ### Logo
 
-当前 Logo 文件为：
-
-- `public/infinity-mark-light.svg`
-- `public/infinity-mark-dark.svg`
-
-引用位置在 `.vitepress/config.mts` 的 `themeConfig.logo`。
-
-新 Logo 应满足：
-
-- 同时提供浅色和深色版本。
-- 使用紧凑 `viewBox`，避免导航栏出现多余空白。
-- 不引用外部字体、脚本或图片。
-- 保持在约 `25×25px` 的导航尺寸下可辨认。
+在 `site/icons.mjs` 中修改 `mark`。导航和浏览器标签页共用此 SVG。保留紧凑的 `viewBox`，检查缩小后在深浅背景上的辨识度。
 
 ### 首页背景
 
-当前位图为 `public/growth-loop-hero.webp`，CSS 引用位于 `.VPHero`。
+首页由代码实时绘制。旧的 `public/` 图片和视频不参与构建。
 
-建议保持：
+- `tracks.js` 定义滚动时间和关键帧。
+- `curves.js` 计算光纤曲线与光点位置。
+- `gl.js` 绘制光纤、景深和辉光。
+- `home.js` 同步滚动、文字、暂停和减少动效模式。
 
-- 宽幅构图，当前为 `1800×1000`。
-- 左侧为主文案保留清晰阅读区域。
-- 手机裁切后仍能看见核心图形，但不能干扰文字。
-- 使用 WebP 或经过压缩的 PNG/JPEG，避免文件过大。
-
-更换文件名时，必须同步更新 `.vitepress/theme/custom.css` 中的路径。
+检查正向和反向滚动。左侧和手机下方应留出文字区域。关闭 WebGL 或启用减少动效后，所有内容仍应可以直接阅读。
 
 ## 审核与发布流程
 
@@ -375,7 +335,7 @@ git push -u origin 当前分支名
 
 检查：
 
-- 文件是否放在 `public/`。
+- 文件是否随构建进入 `dist/assets/`。
 - 文件名大小写是否完全一致。
 - CSS 或配置中的路径是否以 `/` 开头。
 - 是否错误写入 `/SJTU-STI-Wiki/` 前缀。
@@ -409,7 +369,7 @@ git push
 - 每次内容变更：检查来源、链接和公开边界。
 - 每月：抽查高访问页面和外部链接。
 - 每学期：复核资源地图、赛事时间、维护人和 `review_due`。
-- 每学年：检查 Node.js、VitePress 和 GitHub Actions 依赖是否需要升级。
+- 每学年：检查 Node.js、构建依赖和 GitHub Actions 是否需要升级。
 - 视觉或结构大改：先形成设计说明和页面清单，获得确认后再集中修改。
 
 ## 我的理解

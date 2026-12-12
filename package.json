@@ -4,11 +4,15 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
-    "docs:dev": "vitepress --host 127.0.0.1",
-    "docs:build": "vitepress build",
-    "docs:preview": "vitepress preview --host 127.0.0.1"
+    "test": "node --test site/test/*.test.mjs",
+    "docs:dev": "node site/server.mjs --dev",
+    "docs:build": "node site/build.mjs",
+    "docs:preview": "node site/server.mjs"
   },
   "devDependencies": {
-    "vitepress": "^1.6.4"
+    "@fontsource/geist": "^5.3.1",
+    "markdown-it": "^14.1.1",
+    "sirv": "^3.0.0",
+    "yaml": "^2.8.3"
   }
 }
