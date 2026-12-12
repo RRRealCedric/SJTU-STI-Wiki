@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { basename, posix } from 'node:path'
 import MarkdownIt from 'markdown-it'
 import { parse } from 'yaml'
-import { base, pages, titles, headings as sectionNames, shortcuts } from './catalog.mjs'
+import { base, pages, titles, headings as sectionNames, sectionAliases, shortcuts } from './catalog.mjs'
 
 const md = new MarkdownIt({ linkify: true })
 export const escape = md.utils.escapeHtml
@@ -95,7 +95,7 @@ export function article(page) {
       if (level <= 3) {
         headings.push({ level, id, text })
         const keyword = shortcuts[page.key]?.find(([, anchor]) => id === anchor)?.[0]
-        const keywords = [keyword, label && token.content].filter(Boolean)
+        const keywords = [keyword, label && token.content, ...(sectionAliases[page.key]?.[token.content] || [])].filter(Boolean)
         if (level === 1) keywords.push(page.label, ...(page.aliases || []))
         records.push({ title: text, keywords, page: page.label, first: level === 1,
           detail: level === 1 ? page.detail : undefined, href: base + page.file + '#' + id, text: '' })

@@ -44,7 +44,7 @@ function drawer(id, label, content) {
 }
 
 export function layout({ title, file = '', key, content, home = false }) {
-  const description = '交大科创生存手册为上海交通大学学生整理科研、竞赛和创业入门指南，提供校内项目与赛事官网入口、导师邮件模板、答辩题库和用户访谈提纲。'
+  const description = '交大科创生存手册为上海交通大学学生整理本科科研、竞赛和创业指南。查 PRP、大创和赛事报名，看交大学生的项目实例，复制导师邮件、答辩题库和访谈提纲等 18 份模板。'
   const mode = home ? 'home' : 'reader'
   const name = escape(title) + ' · SJTU STI Wiki'
   return `<!doctype html>

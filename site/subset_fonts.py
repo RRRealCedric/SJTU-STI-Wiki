@@ -21,7 +21,11 @@ def subset(style, common, article):
     files = Path("node_modules/@fontsource-variable") / family / "files"
     wanted = common | article
     glyphs = {}
-    sources = [files / f"{family}-latin-wght-normal.woff2",
+    # Fontsource's standard slices omit 䇹 in 䇹政. These single-glyph
+    # supplements come from google/fonts ofl/notosanssc and ofl/notoserifsc
+    # (U+41F9 from each variable TTF, same license as assets/fonts/OFL.txt).
+    sources = [Path("site/font-sources") / f"{family}-41f9.woff2",
+               files / f"{family}-latin-wght-normal.woff2",
                *sorted(files.glob(f"{family}-[0-9]*-wght-normal.woff2"))]
     for path in sources:
         source = TTFont(path)

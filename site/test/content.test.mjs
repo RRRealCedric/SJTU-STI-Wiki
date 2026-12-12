@@ -65,4 +65,19 @@ test('search distinguishes broad guide topics from specific tasks, including leg
   assert.equal(first('答辩'), link('templates','答辩问题库'))
   assert.equal(first('找导师'), link('research','_3-入场-方向、导师与课题'))
   assert.equal(first('prp'), link('map','本科生研究计划-prp-管理平台'))
+  for (const [term, id] of [
+    ['大创', '大学生创新实践计划'], ['暑期见习', '暑期本科生科研见习'],
+    ['君政', '䇹政项目'], ['交我算', '设备、加工与算力'],
+    ['美赛', '其他赛事'], ['概念验证', '学生概念验证项目'],
+  ]) assert.equal(first(term), link('map', id))
+})
+
+test('the advertised template count matches the copyable sections', () => {
+  const { toc, html } = article(pages.find(p => p.key === 'templates'))
+  const ids = toc.filter(h => h.level === 2).map(h => h.id)
+  const copyable = ids.slice(ids.indexOf('核心问题') + 1, ids.indexOf('内容贡献检查'))
+  for (const name of ['导师面谈记录', '文献阅读卡', '招募队友', '答辩演练记录', '概念验证计划', '项目交接单']) {
+    assert.ok(copyable.includes(name))
+  }
+  for (const content of [html, home()]) assert.ok(content.includes(copyable.length + ' 份'))
 })
