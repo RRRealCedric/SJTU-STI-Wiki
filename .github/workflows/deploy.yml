@@ -2,7 +2,7 @@ name: Deploy SJTU STI Wiki to Pages
 
 on:
   push:
-    branches: [main, style_dev]
+    branches: [style_dev_2]
   workflow_dispatch:
 
 permissions:
