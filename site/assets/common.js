@@ -1,3 +1,5 @@
+import { searchRecords } from './search.js'
+
 const menu = document.querySelector('.path-menu')
 const finder = document.querySelector('#finder')
 const input = finder.querySelector('input')
@@ -47,24 +49,9 @@ function message(text) {
 function search() {
   if (!records) return
   const q = input.value.trim().toLowerCase()
-  const words = q.split(/\s+/)
-  const matches = []
-  for (const row of records) {
-    const title = row.title.toLowerCase()
-    const text = row.text.toLowerCase()
-    if (!q) {
-      if (row.first) matches.push(row)
-      continue
-    }
-    const all = title + ' ' + row.page + ' ' + text
-    if (!words.every(word => all.includes(word))) continue
-    const score = (title === q ? 40 : title.includes(q) ? 20 : 0) +
-      (text.includes(q) ? 8 : 0) + (row.first ? 4 : 0)
-    matches.push({ ...row, score, start: Math.max(0,text.indexOf(words[0])-12) })
-  }
-  if (q) matches.sort((a,b) => b.score - a.score)
+  const matches = searchRecords(records, q)
   results.replaceChildren()
-  for (const row of matches.slice(0,40)) {
+  for (const row of matches) {
     const a = document.createElement('a')
     a.href = row.href
     if (row.first) {
@@ -74,9 +61,9 @@ function search() {
       label.textContent = row.page
       a.append(label,row.title)
     }
-    if (q && row.text) {
+    if (row.detail || (q && row.text)) {
       const snippet = document.createElement('span')
-      snippet.textContent = (row.start ? '…' : '') + row.text.slice(row.start,row.start+74)
+      snippet.textContent = row.detail || (row.start ? '…' : '') + row.text.slice(row.start,row.start+74)
       a.append(snippet)
     }
     results.append(a)

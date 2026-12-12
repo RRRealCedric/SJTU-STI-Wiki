@@ -148,24 +148,26 @@ npm run docs:build
 
 ### 首屏文案
 
-在 `index.md` 开头的 YAML 中修改标题与导语。保留标题的两行结构。
+在 `index.md` 开头的 YAML 中修改标题与导语。两者各写两行，按语意断句。
 
 ```yaml
 title: 交大科创生存手册
 headline:
-  - Look for and start
-  - your own journey
-intro: 关于科创——知道自己在做什么，为什么这么做，以及是否真正愿意继续。
+  - 科研、竞赛、创业，
+  - 从哪里开始？
+intro:
+  - 从联系导师、组队参赛到验证用户需求，
+  - 这里有入门指南、校内项目入口和实用模板。
 ```
 
-保留正式名称。导语在第一个中文逗号后换行，修改后检查手机上的断句。
+保留正式名称。首屏要让初次来访的同学看懂能查什么，修改后检查手机上的断句。
 
 ### 首页正文
 
 1. 在 `index.md` 的 `principles` 中编辑自觉、自知、自洽。每组保留两个问题。
-2. 在 `site/catalog.mjs` 中编辑三条路径和行动工具的 `label` 和 `detail`。
+2. 在 `site/catalog.mjs` 中编辑入门指南、资源与模板的 `label` 和 `detail`。
 3. 在 `site/home.mjs` 的 `quick` 中维护常用模板，名称要和模板库的二级标题一致。
-4. 知识来源、经验边界与贡献说明见 [[SJTU STI Wiki 首页]]，可从行动工具的“关于手册”进入。
+4. 知识来源、经验边界与贡献说明见 [[SJTU STI Wiki 首页]]，可从“资源与模板”中的“关于手册”进入。
 
 涉及区块增删、顺序变化或标签调整时，必须检查桌面端和手机端。
 
@@ -236,6 +238,8 @@ sensitivity: public
 
 文章页侧栏、上一篇与下一篇均按 `site/catalog.mjs` 中的 `sections` 排序。本页目录从二三级标题生成。顶部导航和 GitHub 编辑入口位于 `site/layout.mjs`。
 
+只改网页显示的名称时，编辑 `site/catalog.mjs` 里的 `titles`、`headings` 或 `templateNames`，保留 Markdown 原标题和原有书签。文章开头的快捷链接由 `shortcuts` 提供，目标用原章节的锚点。
+
 新增文章时，在对应分组的 `pages` 中增加一项。
 
 ```js
@@ -255,6 +259,8 @@ sensitivity: public
 | `common.css` | 字体、主题变量、顶部导航、搜索和菜单 |
 | `home.css` | 首页四幕布局、按钮和进度条 |
 | `reader.css` | 文章正文、目录、表格与提示块 |
+
+英文标题用 Newsreader，中文标题用 Noto Serif SC，正文用 Noto Sans SC。中文字体按首页和文章分开存放在 `site/assets/fonts/`。平时构建无需 Python。新增文字会回退到系统字体，如需补齐字形，可在装有 `fonttools[woff]` 的环境中依次运行 `npm run docs:build`、`python3 site/subset_fonts.py` 和 `npm run docs:build`，并提交更新后的字体文件。
 
 ### 修改原则
 

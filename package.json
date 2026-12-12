@@ -10,7 +10,9 @@
     "docs:preview": "node site/server.mjs"
   },
   "devDependencies": {
-    "@fontsource/geist": "^5.3.1",
+    "@fontsource-variable/newsreader": "^5.3.1",
+    "@fontsource-variable/noto-sans-sc": "^5.3.2",
+    "@fontsource-variable/noto-serif-sc": "^5.3.2",
     "markdown-it": "^14.1.1",
     "sirv": "^3.0.0",
     "yaml": "^2.8.3"

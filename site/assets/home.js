@@ -62,65 +62,22 @@ function resize() {
   request()
 }
 
-function scramble(scene) {
-  const columns = [...scene.querySelectorAll('[data-decode]')].map(el => {
-    const label = el.textContent
-    el.setAttribute('aria-label',label)
-    return { el, label, glyphs: [], tick: -1 }
-  })
-  return seconds => {
-    columns.forEach((line, n) => {
-      const t = seconds - .27 * n
-      const { el, label } = line
-      if (still() || t > .028 * label.length) {
-        if (line.glyphs.length) {
-          el.textContent = label
-          line.glyphs = []
-        }
-        el.style.opacity = ''
-        return
-      }
-      el.style.opacity = t < 0 ? 0 : 1
-      if (t < 0 || line.tick === Math.floor(t*28)) return
-      line.tick = Math.floor(t*28)
-      if (!line.glyphs.length) {
-        line.glyphs = Array.from(label, char => {
-          const glyph = document.createElement('i')
-          glyph.textContent = char
-          return glyph
-        })
-        el.replaceChildren(...line.glyphs)
-        const widths = line.glyphs.map(g => g.getBoundingClientRect().width)
-        line.glyphs.forEach((g, i) => { g.style.width = widths[i] + 'px' })
-      }
-      line.glyphs.forEach((g, i) => {
-        const done = i <= t/.028 || label[i] === ' '
-        g.style.opacity = done ? 1 : .45
-        g.textContent = done ? label[i] : String.fromCharCode(65 + Math.floor(Math.random()*26))
-      })
-    })
-  }
-}
-
-const decode = scenes.map(scramble)
-const starts = [0,0,0,0]
+const headlines = document.querySelectorAll('.hero h1 span')
 const introText = document.querySelector('.intro')
 const primary = document.querySelector('.primary')
 const secondary = document.querySelector('.secondary')
 const title = document.querySelector('.hero .eyebrow')
 const header = document.querySelector('.masthead')
 
-function paint(scene, i, opacity, y = 0) {
+function paint(scene, opacity, y = 0) {
   const show = flow || opacity > .001
   if (scene.inert === show) {
     scene.inert = !show
     scene.setAttribute('aria-hidden',String(!show))
-    starts[i] = elapsed
   }
   if (!show) return
   scene.style.opacity = flow ? 1 : opacity
   scene.style.setProperty('--y', (still() ? 0 : y) + 'vh')
-  decode[i](i ? elapsed - starts[i] : elapsed - .13)
 }
 
 function progress(index) {
@@ -130,8 +87,7 @@ function progress(index) {
   const end = index === 3
   advance.classList.toggle('last',end)
   advance.href = nav[(index + 1) % nav.length].href
-  advance.querySelector('b').textContent = end ? 'TOP' : 'SCROLL'
-  advance.setAttribute('aria-label',end ? '返回顶部' : '下一幕')
+  advance.querySelector('b').textContent = end ? '返回顶部' : nav[index + 1].title
 }
 
 function tick(now) {
@@ -153,15 +109,20 @@ function tick(now) {
   if (!header.dataset.ready) {
     header.style.opacity = ease(.067,.13,elapsed)
     title.style.opacity = ease(.13,.45,elapsed)
-    introText.style.opacity = ease(.97,1.3,elapsed)
-    primary.style.clipPath = `inset(0 ${100*(1-ease(.83,1.13,elapsed))}% 0 0 round 36px)`
-    secondary.style.opacity = ease(1.17,1.3,elapsed)
-    if (elapsed >= 1.3) header.dataset.ready = 'true'
+    headlines.forEach((line, i) => {
+      const reveal = ease(.15,.58,elapsed - i * .12)
+      line.style.opacity = reveal
+      line.style.translate = `0 ${(1-reveal)*.2}em`
+    })
+    introText.style.opacity = ease(.46,.83,elapsed)
+    primary.style.clipPath = `inset(0 ${100*(1-ease(.64,.94,elapsed))}% 0 0 round 36px)`
+    secondary.style.opacity = ease(.72,.98,elapsed)
+    if (elapsed >= .98) header.dataset.ready = 'true'
   }
-  paint(scenes[0],0,1-out,-75*out)
-  paint(scenes[1],1,b,-52*ease(7,7.9,t))
-  paint(scenes[2],2,c,-28*ease(15.75,16.45,t))
-  paint(scenes[3],3,ease(0,.32,card),62*(1-card))
+  paint(scenes[0],1-out,-75*out)
+  paint(scenes[1],b,-52*ease(7,7.9,t))
+  paint(scenes[2],c,-28*ease(15.75,16.45,t))
+  paint(scenes[3],ease(0,.32,card),62*(1-card))
   stage.classList.toggle('rising',card > 0 && card < 1 && !still())
   scenes[3].style.rotate = `x ${still() ? 0 : 48*(1-card)}deg`
   progress(t < 4.72 ? 0 : t < 13.9 ? 1 : t < 19.55 ? 2 : 3)

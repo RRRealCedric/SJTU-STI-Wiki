@@ -42,8 +42,9 @@ emit('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
 emit('search.json', JSON.stringify(docs.flatMap(doc => doc.records)))
 cpSync('site/assets', 'dist/assets', { recursive: true })
 emit('assets/loop.svg', mark)
-for (const weight of [400, 500, 600]) {
-  cpSync(`node_modules/@fontsource/geist/files/geist-latin-${weight}-normal.woff2`, `dist/assets/geist-${weight}.woff2`)
+const fontDir = 'node_modules/@fontsource-variable/newsreader'
+for (const style of ['normal', 'italic']) {
+  cpSync(`${fontDir}/files/newsreader-latin-wght-${style}.woff2`, `dist/assets/fonts/newsreader-${style}.woff2`)
 }
-cpSync('node_modules/@fontsource/geist/LICENSE', 'dist/assets/geist-LICENSE.txt')
+cpSync(`${fontDir}/LICENSE`, 'dist/assets/fonts/newsreader-LICENSE.txt')
 console.log(`${routes.size} pages · ${count} internal links checked`)

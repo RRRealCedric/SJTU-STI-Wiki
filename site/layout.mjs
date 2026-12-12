@@ -1,23 +1,26 @@
-import { base, origin, repo, sections, pages, paths, link } from './catalog.mjs'
+import { base, origin, repo, sections, pages, paths, link, compare, shortcuts } from './catalog.mjs'
 import { escape } from './markdown.mjs'
 import { icon, mark } from './icons.mjs'
 
 const github = `<a class="icon-button" aria-label="GitHub 仓库" href="${repo}" target="_blank" rel="noopener">${icon('github')}</a>`
 const search = `<button class="search-button" data-search aria-label="搜索手册" aria-keyshortcuts="Meta+k Control+k" aria-haspopup="dialog">
-  ${icon('search')}<span>搜索</span><kbd>⌘ K</kbd></button>`
+  ${icon('search')}<span>搜索手册</span><kbd>⌘ K</kbd></button>`
 
 function header(home) {
   const list = `<nav class="top-links" aria-label="主导航">
-    <a href="${base}#six-principles">手册主张</a>
-    <details class="path-menu"><summary>三条路径 ${icon('caret')}</summary>
-      <div class="path-popover">${paths.map(p => `<a href="${link(p.key)}">${p.label}${icon('next')}</a>`).join('')}</div>
+    <a href="${base}#six-principles">开始前自查</a>
+    <details class="path-menu"><summary>入门指南 ${icon('caret')}</summary>
+      <div class="path-popover">
+        ${paths.map(p => `<a href="${link(p.key)}"><span>${p.label}<small>${p.detail}</small></span>${icon('next')}</a>`).join('')}
+        <a href="${compare}">比较三个方向 ${icon('next')}</a>
+      </div>
     </details>
-    <a href="${link('map')}">资源地图</a>
-    <a href="${base}#home-links-title">行动工具</a>
+    <a href="${link('map')}">项目与赛事</a>
+    <a href="${link('templates')}">实用模板</a>
   </nav>`
   return `<a class="skip" href="#main">跳到正文</a>
     <header class="masthead"><div class="bar">
-      <a class="brand" href="${base}" aria-label="SJTU STI Wiki 首页">${mark}SJTU STI Wiki</a>
+      <a class="brand" href="${base}" aria-label="SJTU STI Wiki 首页">${mark}<span lang="en">SJTU STI <i>Wiki</i></span></a>
       ${list}
       <div class="actions">
         ${search}
@@ -41,7 +44,7 @@ function drawer(id, label, content) {
 }
 
 export function layout({ title, file = '', key, content, home = false }) {
-  const description = '为上海交通大学学生提供科研、创赛与创业指南。'
+  const description = '交大科创生存手册为上海交通大学学生整理科研、竞赛和创业入门指南，提供校内项目与赛事官网入口、导师邮件模板、答辩题库和用户访谈提纲。'
   const mode = home ? 'home' : 'reader'
   const name = escape(title) + ' · SJTU STI Wiki'
   return `<!doctype html>
@@ -57,7 +60,8 @@ export function layout({ title, file = '', key, content, home = false }) {
   <meta property="og:description" content="${description}">
   <link rel="canonical" href="${origin}${base}${encodeURI(file)}">
   <link rel="icon" href="${base}assets/loop.svg">
-  <link rel="preload" as="font" type="font/woff2" href="${base}assets/geist-400.woff2" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="${base}assets/fonts/serif.woff2" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="${base}assets/fonts/sans.woff2" crossorigin>
   ${home ? '' : `<script>try{document.documentElement.dataset.theme=localStorage.getItem('vitepress-theme-appearance')||'dark'}catch{}</script>`}
   <link rel="stylesheet" href="${base}assets/common.css">
   <link rel="stylesheet" href="${base}assets/${mode}.css">
@@ -68,9 +72,9 @@ export function layout({ title, file = '', key, content, home = false }) {
   ${process.argv.includes('--dev') ? `<script>new EventSource('${base}__reload').onmessage=()=>location.reload()</script>` : ''}
   ${header(home)}
   ${content}
-  ${drawer('menu', '手册目录', `<a href="${base}#six-principles">手册主张</a>${directory(key)}<a href="${repo}">GitHub ${icon('diagonal')}</a>`)}
+  ${drawer('menu', '手册目录', `<a href="${compare}">科研、竞赛和创业怎么选？</a>${directory(key)}<a href="${repo}">GitHub ${icon('diagonal')}</a>`)}
   <dialog id="finder" aria-label="搜索手册">
-    <div class="query">${icon('search')}<input type="search" placeholder="搜索手册" aria-label="搜索手册" autocomplete="off" autofocus>
+    <div class="query">${icon('search')}<input type="search" placeholder="搜导师邮件、PRP、答辩…" aria-label="搜索手册" autocomplete="off" autofocus>
       <button data-close aria-label="关闭搜索">${icon('close')}</button></div>
     <div class="results" aria-live="polite"></div>
   </dialog>
@@ -83,18 +87,21 @@ export function reader(page) {
   const index = pages.findIndex(p => p.key === page.key)
   const turn = (p, label) => p ? `<a href="${link(p.key)}"><small>${label}</small>${p.label}</a>` : '<span></span>'
   const toc = page.toc.map(h => `<a class="level-${h.level}" href="#${escape(h.id)}">${escape(h.text)}</a>`).join('')
+  const steps = shortcuts[page.key]
+  const jumps = steps && `<nav class="steps" aria-label="常用内容">${steps.map(([label, id]) =>
+    `<a href="#${id}">${label}${icon('down')}</a>`).join('')}</nav>`
 
   return layout({ ...page, content: `
     <div class="reading-progress"></div>
     <div class="mobile-bar">
-      <button data-open="menu">${icon('book')} ${group.label}</button>
+      <button data-open="menu">${icon('book')} 手册目录</button>
       <button data-open="outline">${icon('contents')} 本页目录</button>
     </div>
     <main id="main" class="columns">
       <nav class="sidebar" aria-label="手册目录">${directory(page.key)}</nav>
       <article>
         <div class="breadcrumb"><a href="${base}">手册</a><span>/</span>${group.label}</div>
-        <div class="prose">${page.html}</div>
+        <div class="prose" data-page="${page.key}">${jumps ? page.html.replace('</h1>', '</h1>' + jumps) : page.html}</div>
         <footer>
           <div class="edit"><a href="${repo}/edit/main/${encodeURI(page.file)}.md" target="_blank" rel="noopener">在 GitHub 上编辑此页 ${icon('diagonal')}</a>
             ${page.updated ? `<span>更新于 ${escape(page.updated)}</span>` : ''}</div>

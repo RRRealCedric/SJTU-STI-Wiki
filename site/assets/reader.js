@@ -42,3 +42,42 @@ function refresh() {
 addEventListener('resize',refresh)
 addEventListener('scroll',refresh,{passive:true})
 refresh()
+
+// Copy one working template, stopping before its editorial notes or the next template.
+for (const heading of document.querySelectorAll('[data-page="templates"] h2')) {
+  if (heading.id === '核心问题') continue
+  if (heading.id === '内容贡献检查') break
+  const blocks = []
+  for (let node = heading.nextElementSibling; node && node.tagName !== 'H2'; node = node.nextElementSibling) {
+    if (/^(使用说明：|常见误用：|避免提问：)/.test(node.textContent)) break
+    blocks.push(node)
+  }
+  if (!blocks.length) continue
+
+  const button = document.createElement('button')
+  button.className = 'copy'
+  button.setAttribute('aria-label', '复制' + heading.textContent)
+  button.setAttribute('aria-live', 'polite')
+  button.textContent = '复制'
+  heading.append(button)
+  let timer
+  button.addEventListener('click', async () => {
+    const text = blocks.map(node => node.tagName === 'UL'
+      ? [...node.children].map(item => '- ' + item.innerText).join('\n')
+      : node.innerText).join('\n\n')
+    try {
+      await navigator.clipboard.writeText(text)
+      button.textContent = '已复制'
+    } catch {
+      const range = document.createRange()
+      range.setStartBefore(blocks[0])
+      range.setEndAfter(blocks.at(-1))
+      const selection = window.getSelection()
+      selection.removeAllRanges()
+      selection.addRange(range)
+      button.textContent = '请手动复制'
+    }
+    clearTimeout(timer)
+    timer = setTimeout(() => { button.textContent = '复制' }, 2200)
+  })
+}
