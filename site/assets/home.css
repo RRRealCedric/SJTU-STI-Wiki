@@ -34,7 +34,7 @@ html::-webkit-scrollbar { display:none }
   background:radial-gradient(circle,#ffe1a0 1.6px,transparent 2.6px);
   box-shadow:0 0 12px #ffce6730, inset 0 0 6px #ffce672b;
 }
-.scene :is(h1,h2,strong) { font-family:var(--display) }
+.scene :is(h1,h2,dt,strong) { font-family:var(--display) }
 .hero h1 { font-weight:540; font-size:clamp(42px, 64 * var(--u), 100px); letter-spacing:.015em; line-height:1.29; margin:calc(.8 * var(--space)) 0 0 }
 .hero h1 span { display:block; white-space:nowrap }
 .intro {
@@ -64,37 +64,32 @@ html::-webkit-scrollbar { display:none }
 .secondary .icon { width:1.15em }
 
 .scene h2 { line-height:1.32; font-size:clamp(30px,42 * var(--u),58px); font-weight:560; letter-spacing:.025em }
-.outcomes { width:clamp(352px, 30vw, 510px) }
+.principles { width:clamp(336px, 31vw, 540px) }
 @media (min-width:821px) and (aspect-ratio >= 1) {
-  .js .outcomes::before {
+  .js .principles::before {
     content:""; position:absolute; inset:-45% -50% -45% 0; z-index:-1; pointer-events:none;
     background:radial-gradient(ellipse 43% 45% at 56% 50%, #0e0904b0 0 46%, transparent 100%);
   }
 }
-.outcomes nav { width:100%; margin:calc(.6 * var(--space)) 0 var(--space) }
-.outcomes nav a {
-  display:grid; grid-template-columns:auto 1fr auto; align-items:center;
-  gap:clamp(16px,1.7vw,32px); padding:clamp(12px,1.85svh,24px) 0;
+.principles dl { width:100%; margin-bottom:var(--space) }
+.principles dl div {
+  display:flex; align-items:center; gap:clamp(26px,3vw,58px);
+  padding:clamp(16px,2.5svh,34px) 0;
   border-bottom:1px solid var(--rule);
 }
-.outcomes strong { font-size:clamp(18px,22 * var(--u),26px); font-weight:590 }
-.outcomes span { font-size:clamp(15px,17 * var(--u),21px); line-height:1.6 }
-.outcomes small { display:block; margin-top:3px; color:#c8bfb3; font-size:clamp(13px,15 * var(--u),18px) }
-.outcomes nav .icon { width:1em; color:var(--gold) }
-.outcomes nav a:hover { color:var(--gold) }
-.afterword { display:flex; align-items:center; gap:1.6em; width:100%; font-size:clamp(15px,17 * var(--u),21px) }
-.afterword p { font-family:var(--display) }
+.principles dt { font-size:clamp(31px,44 * var(--u),58px); font-weight:560; letter-spacing:.09em; line-height:1.3; flex:none }
+.principles dd { font-size:clamp(16px,19 * var(--u),23px); color:#dbd4c8; line-height:1.7 }
+.principles .text-link { min-height:44px; font-size:clamp(16px,18 * var(--u),21px) }
 .text-link { display:flex; align-items:center; gap:10px; color:var(--gold); font-size:15px }
 .text-link:hover { color:#fff }
 .js .journeys { left:50%; top:74%; translate:-50% 0 }
 .journeys { align-items:center; text-align:center }
 .journeys nav { margin-top:var(--space); display:flex }
-.journeys nav a { display:grid; gap:7px; padding-inline:clamp(24px,4vw,84px); white-space:nowrap }
+.journeys nav a { display:flex; align-items:center; gap:12px; min-height:44px; padding-inline:clamp(24px,4vw,84px); white-space:nowrap }
 .journeys nav a+a { border-left:1px solid var(--rule) }
 .journeys .text-link { margin-top:var(--space); font-size:14px }
-.journeys strong { font-size:clamp(19px,25 * var(--u),31px); font-weight:590 }
-.journeys span,.tool-list span { color:var(--muted); font-size:clamp(14px,16 * var(--u),18px) }
-.journeys nav .icon { width:.75em; color:var(--gold); margin-left:.25em; vertical-align:baseline }
+.journeys strong { font-size:clamp(21px,27 * var(--u),34px); font-weight:590 }
+.journeys nav .icon { width:clamp(16px,19 * var(--u),23px); color:var(--gold) }
 .journeys a:hover,.tool-list a:hover,.quick a:hover,.desk footer a:hover { color:var(--gold) }
 
 .desk {
@@ -114,11 +109,11 @@ html::-webkit-scrollbar { display:none }
 .desk-bar,.desk footer,.quick { display:flex; align-items:center; justify-content:space-between }
 .desk h2 { font-size:clamp(24px,32 * var(--u),40px) }
 .tool-list { display:grid; grid-template-columns:repeat(2,1fr); gap:1px; padding:clamp(16px,3svh,40px) 0 }
-.tool-list a { position:relative; padding:clamp(16px,3svh,38px) 10px; display:grid; grid-template-columns:auto 1fr auto; column-gap:18px; row-gap:6px; align-items:center; border-top:1px solid var(--rule) }
+.tool-list a { position:relative; padding:clamp(22px,3.6svh,48px) 10px; display:grid; grid-template-columns:auto 1fr auto; gap:18px; align-items:center; border-top:1px solid var(--rule) }
 .tool-list a:nth-child(odd) { margin-right:3vw }
 .tool-list a:hover { background:var(--tint) }
-.tool-list .icon { grid-row:1/3; height:1.65em; width:1.65em; color:var(--gold); stroke-width:1.35 }
-.tool-list .icon-diagonal { grid-column:3; width:18px; color:inherit }
+.tool-list .icon { height:1.65em; width:1.65em; color:var(--gold); stroke-width:1.35 }
+.tool-list .icon-diagonal { width:18px; color:inherit }
 .tool-list strong { font-weight:590; font-size:clamp(18px,23 * var(--u),30px) }
 .quick { gap:1.15em; padding-block:1.3em; border-block:1px solid var(--rule); font-size:clamp(14px,16 * var(--u),18px) }
 .desk footer { font-size:13px; color:var(--muted); padding:clamp(16px,3svh,36px) 0 }
@@ -161,20 +156,15 @@ html::-webkit-scrollbar { display:none }
   .hero-links { gap:10px; margin-top:26px }
   .scene h2 { font-size:clamp(26px, 7vw, 36px) }
   .eyebrow { font-size:13px }
-  .outcomes { width:min(440px,100% - var(--gutter) * 2) }
-  .outcomes nav a { gap:clamp(10px,3vw,20px); padding:12px 0 }
-  .outcomes strong { font-size:clamp(16px,4.4vw,19px) }
-  .outcomes span { font-size:clamp(13px,3.6vw,16px) }
-  .outcomes small { font-size:clamp(12px,3.3vw,14px) }
-  .afterword { justify-content:space-between; font-size:15px; gap:8px }
-  .afterword .text-link { font-size:14px; gap:6px }
+  .principles { width:min(440px,100% - var(--gutter) * 2) }
+  .principles dl div { gap:clamp(20px,7vw,38px); padding:clamp(14px,2.2svh,24px) 0 }
+  .principles dt { font-size:clamp(25px,7.6vw,38px) }
+  .principles dd { font-size:clamp(14px,4vw,18px) }
   .journeys { width:min(490px,100% - 2 * var(--gutter)) }
   .journeys nav { flex-direction:column; width:100% }
-  .journeys nav a { display:flex; align-items:center; justify-content:space-between; padding:14px 0 }
+  .journeys nav a { justify-content:space-between; padding:16px 0 }
   .journeys nav a+a { border-left:0; border-top:1px solid var(--rule) }
-  .journeys nav .icon { margin-left:0 }
-  .journeys strong { font-size:clamp(16px,4.6vw,20px) }
-  .journeys span { font-size:clamp(12px,3.35vw,14px) }
+  .journeys strong { font-size:clamp(18px,5vw,22px) }
   .desk { --pad:22px; width:calc(100% - 32px); padding-top:22px }
   .desk h2 { font-size:23px }
   .desk .text-link { font-size:13px; gap:4px }
@@ -182,7 +172,6 @@ html::-webkit-scrollbar { display:none }
   .tool-list a { display:flex; flex-direction:column; align-items:start; gap:8px; padding:18px 0 }
   .tool-list .icon-diagonal { position:absolute; right:8px; height:16px }
   .tool-list strong { font-size:17px }
-  .tool-list span { display:none }
   .quick { display:grid; grid-template-columns:1fr 1fr; gap:12px; font-size:13px }
   .desk footer { font-size:12px; padding:16px 0 }
   .motion { margin-left:14px }
@@ -196,20 +185,16 @@ html::-webkit-scrollbar { display:none }
 }
 @media (max-height:720px) {
   :root { --bar:60px; --space:14px; --base:14px }
-  .outcomes h2 { font-size:25px }
-  .outcomes nav a { padding:8px 0 }
   .desk { padding-top:15px }
   .quick { gap:.65em; padding-block:10px }
-  .tool-list a { padding:10px 0 }
+  .tool-list a { padding:16px 0 }
   .desk footer { padding:12px 0 }
 }
 @media (max-width:374px) {
   :root { --button:44px }
   .secondary { padding:0 14px }
   .primary { padding-left:14px; gap:6px }
-  .outcomes nav a { gap:8px }
-  .outcomes nav .icon { width:13px }
-  .afterword { font-size:14px }
+  .tool-list a { padding:10px 0 }
   .desk { --pad:14px }
   .desk footer { font-size:10px }
 }

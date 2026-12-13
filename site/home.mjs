@@ -7,7 +7,7 @@ export function home() {
   const { data } = readNote('index')
   const quick = ['导师联系邮件骨架', '周报骨架', '赛事匹配表', '答辩问题库', '用户问题访谈', '项目成果记录']
   const stops = [
-    ['top', '首页', 0], ['outcomes', '项目成果', 2.45],
+    ['top', '首页', 0], ['principles', '我们的主张', 2.45],
     ['paths', '入门指南', 10.75], ['home-links-title', '资源与模板', 18],
   ]
   const anchors = stops.map(([, , stop]) => `<div style="--stop:${stop}"></div>`)
@@ -27,26 +27,23 @@ export function home() {
         </div>
       </section>
 
-      <section id="outcomes" class="scene outcomes" aria-label="项目成果">
-        <h2>做完能留下什么？</h2>
-        <nav aria-label="查看各类项目成果">${paths.map(({ key, label }) => {
-          const [work, result] = data.outcomes[key]
-          return `<a href="${link(key, '项目成果')}"><strong>${label}</strong>
-            <span>${escape(work)}<small>${escape(result)}</small></span>${icon('diagonal')}</a>`
-        }).join('')}</nav>
-        <div class="afterword"><p>${escape(data.message)}</p><a class="text-link" href="${preface}">读发刊词 ${icon('next')}</a></div>
+      <section id="principles" class="scene principles" aria-label="我们的主张">
+        <dl>${data.principles.map(([word, question]) =>
+          `<div><dt>${escape(word)}</dt><dd>${escape(question)}</dd></div>`
+        ).join('')}</dl>
+        <a class="text-link" href="${preface}">读发刊词 ${icon('next')}</a>
       </section>
 
       <section id="paths" class="scene journeys" aria-label="入门指南">
         <h2>入门指南</h2>
-        <nav>${paths.map(p => `<a href="${link(p.key)}"><strong>${p.label} ${icon('diagonal')}</strong><span>${p.detail}</span></a>`).join('')}</nav>
+        <nav>${paths.map(p => `<a href="${link(p.key)}"><strong>${p.label}</strong>${icon('diagonal')}</a>`).join('')}</nav>
         <a class="text-link" href="${link('cases', '案例索引')}">看交大学生做过的项目 ${icon('next')}</a>
       </section>
 
       <section id="home-links-title" class="scene desk" aria-label="资源与模板">
         <div class="desk-bar"><h2>资源与模板</h2><a class="text-link" href="${link('overview')}">关于手册 ${icon('next')}</a></div>
         <nav class="tool-list">${tools.map(p => `<a href="${link(p.key)}">
-          ${icon(p.key)}<strong>${p.label}</strong><span>${p.detail}</span>${icon('diagonal')}</a>`).join('')}
+          ${icon(p.key)}<strong>${p.label}</strong>${icon('diagonal')}</a>`).join('')}
         </nav>
         <nav class="quick" aria-label="常用模板">${quick.map(label => `<a href="${link('templates', label)}">${templateNames[label] || label}</a>`).join('')}</nav>
         <footer><span>由上海交通大学校团委科创协会维护</span><a href="${link('readme', '参与贡献')}">参与贡献 ${icon('next')}</a></footer>

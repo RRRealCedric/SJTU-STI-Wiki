@@ -61,7 +61,7 @@ function search() {
       label.textContent = row.page
       a.append(label,row.title)
     }
-    if (row.detail || (q && row.text)) {
+    if (q && (row.detail || row.text)) {
       const snippet = document.createElement('span')
       snippet.textContent = row.detail || (row.start ? '…' : '') + row.text.slice(row.start,row.start+74)
       a.append(snippet)

@@ -35,13 +35,13 @@ function emit(file, content) {
 
 rmSync('dist', { recursive: true, force: true })
 for (const [name, html] of routes) emit((name || 'index') + '.html', html)
-// Old bookmarks still land on the results, without listing the retired article.
-const outcomes = base + '#outcomes'
+// Keep bookmarks to the retired self-check pointing at the handbook's principles.
+const principles = base + '#principles'
 emit('draft/开始之前：我是否需要做科创.html', `<!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><title>项目成果 · SJTU STI Wiki</title>
-<meta name="robots" content="noindex"><link rel="canonical" href="${origin}${outcomes}">
-<meta http-equiv="refresh" content="0;url=${outcomes}"></head>
-<body><a href="${outcomes}">查看科研、竞赛和创业的项目成果</a></body></html>`)
+<html lang="zh-CN"><head><meta charset="utf-8"><title>我们的主张 · SJTU STI Wiki</title>
+<meta name="robots" content="noindex"><link rel="canonical" href="${origin}${principles}">
+<meta http-equiv="refresh" content="0;url=${principles}"></head>
+<body><a href="${principles}">我们的主张</a></body></html>`)
 emit('404.html', layout({ file: '404', title: '页面未找到', content: `<main id="main" class="missing"><h1>页面未找到</h1><a href="${base}">回到首页</a></main>` }))
 emit('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${[...routes.keys()].map(path =>

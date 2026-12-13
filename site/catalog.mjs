@@ -150,7 +150,7 @@ export const headings = {
 // Students often search for an abbreviation instead of the official project name.
 export const sectionAliases = {
   outline: {
-    '00 发刊词：为什么我们需要一份科创生存手册': ['发刊词'],
+    '00 发刊词：为什么我们需要一份科创生存手册': ['发刊词', '自知', '自觉', '自洽', '自知、自觉、自洽'],
   },
   map: {
     '本科生研究计划（PRP）管理平台': ['PRP', 'PRP报名', 'PRP选题', 'PRP学分'],

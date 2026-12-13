@@ -12,8 +12,7 @@ function header(home) {
     <a href="${preface}">发刊词</a>
     <details class="path-menu"><summary>入门指南 ${icon('caret')}</summary>
       <div class="path-popover">
-        ${paths.map(p => `<a href="${link(p.key)}"><span>${p.label}<small>${p.detail}</small></span>${icon('next')}</a>`).join('')}
-        <a href="${base}#outcomes">项目成果 ${icon('next')}</a>
+        ${paths.map(p => `<a href="${link(p.key)}">${p.label}${icon('next')}</a>`).join('')}
       </div>
     </details>
     <a href="${link('map')}">项目与赛事</a>
@@ -73,7 +72,7 @@ export function layout({ title, file = '', key, content, home = false }) {
   ${process.argv.includes('--dev') ? `<script>new EventSource('${base}__reload').onmessage=()=>location.reload()</script>` : ''}
   ${header(home)}
   ${content}
-  ${drawer('menu', '手册目录', `<a href="${base}#outcomes">项目成果</a>${directory(key)}<a href="${source}">GitHub ${icon('diagonal')}</a>`)}
+  ${drawer('menu', '手册目录', `<a href="${preface}">发刊词</a>${directory(key)}<a href="${source}">GitHub ${icon('diagonal')}</a>`)}
   <dialog id="finder" aria-label="搜索手册">
     <div class="query">${icon('search')}<input type="search" placeholder="搜导师邮件、PRP、答辩…" aria-label="搜索手册" autocomplete="off" autofocus>
       <button data-close aria-label="关闭搜索">${icon('close')}</button></div>

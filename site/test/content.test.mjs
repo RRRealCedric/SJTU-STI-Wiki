@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { base, pages, paths, tools, preface, oldAnchors, link, shortcuts } from '../catalog.mjs'
-import { article, readNote } from '../markdown.mjs'
+import { article, escape, readNote } from '../markdown.mjs'
 import { home } from '../home.mjs'
 import { reader } from '../layout.mjs'
 import { searchRecords } from '../assets/search.js'
@@ -22,19 +22,36 @@ test('catalog and search share the same public routes and section IDs', () => {
   assert.throws(() => readNote('internal/example'),/Outside public/)
 })
 
-test('home pairs each outcome with its guide and keeps the four scroll destinations in sync', () => {
+test('the four scroll destinations stay in sync with the homepage', () => {
   const html = home()
   const scenes = [...html.matchAll(/<section id="([^"]+)"/g)].map(m => m[1])
   const stops = [...html.matchAll(/<a aria-label="[^"]+" title="[^"]+" href="#([^"]+)"/g)].map(m => m[1])
-  assert.deepEqual(scenes, ['top', 'outcomes', 'paths', 'home-links-title'])
+  assert.deepEqual(scenes, ['top', 'principles', 'paths', 'home-links-title'])
   assert.deepEqual(stops, scenes)
-  assert.ok(html.includes('别让内卷替你做决定'))
-  for (const p of paths) {
-    assert.ok(html.includes(`href="${link(p.key,'项目成果')}"`))
-    assert.ok(article(p).toc.some(h => h.id === '项目成果'))
-  }
-  for (const { file } of [...paths,...tools]) assert.ok(html.includes(`href="${base}${file}"`))
   assert.doesNotMatch(html,/<video|\.mp4|\.webp/)
+})
+
+test('the second scene uses the three editable questions and leads directly to the preface', () => {
+  const { data } = readNote('index')
+  const scene = home().split('<section id="principles"')[1].split('</section>')[0]
+  assert.deepEqual(data.principles.map(([word]) => word), ['自知', '自觉', '自洽'])
+  for (const [word, question] of data.principles) {
+    assert.ok(question.trim())
+    assert.ok(scene.includes(`<dt>${escape(word)}</dt><dd>${escape(question)}</dd>`))
+  }
+  assert.deepEqual([...scene.matchAll(/href="([^"]+)"/g)].map(m => m[1]), [preface])
+  assert.doesNotMatch(scene, /做完能留下什么|项目成果|<h2|<small/)
+})
+
+test('homepage and navigation use the same concise guide labels as the README', () => {
+  const html = home()
+  const readme = article(pages.find(p => p.key === 'readme')).html
+  for (const p of [...paths, ...tools]) {
+    assert.ok(html.includes(`href="${link(p.key)}"`))
+    assert.ok(html.includes(`<strong>${p.label}</strong>`))
+    assert.ok(!html.includes(p.detail))
+  }
+  for (const p of paths) assert.ok(readme.includes(`<li><a href="${link(p.key)}">${p.label}</a></li>`))
 })
 
 test('no guidance to select a path remains in visible text, links or search', () => {
@@ -71,10 +88,9 @@ test('wiki links retain section fragments and VitePress-era numeric IDs', () => 
 
 test('home actions, preface and shortcuts land at the promised content', () => {
   const html = home()
-  assert.match(html, /href="#paths">查看入门指南/)
-  assert.match(html, /href="#home-links-title">[^<]*<svg.*资源与模板/)
-  assert.ok(html.includes(`href="${preface}">读发刊词`))
-  assert.ok(html.includes(`href="${link('cases', '案例索引')}">看交大学生做过的项目`))
+  assert.match(html, /class="pill primary" href="#paths"/)
+  assert.match(html, /class="pill secondary" href="#home-links-title"/)
+  assert.ok(html.includes(`href="${link('cases', '案例索引')}"`))
   for (const page of pages.filter(p => shortcuts[p.key])) {
     const doc = article(page)
     const output = reader(doc)
@@ -99,7 +115,7 @@ test('search distinguishes broad guide topics from specific tasks, including leg
   assert.equal(first('prp'), link('map','本科生研究计划-prp-管理平台'))
   assert.equal(first('项目成果记录'), link('templates','项目成果记录'))
   assert.equal(first('项目成果'), link('overview','项目成果'))
-  assert.equal(first('发刊词'), preface)
+  for (const term of ['发刊词', '自知', '自觉', '自洽']) assert.equal(first(term), preface)
   for (const [term, key] of [['科研成果','research'], ['竞赛成果','competition'], ['创业成果','startup']]) {
     assert.equal(first(term), link(key, '项目成果'))
   }
@@ -111,11 +127,11 @@ test('search distinguishes broad guide topics from specific tasks, including leg
 })
 
 test('the advertised template count matches the copyable sections', () => {
-  const { toc, html } = article(pages.find(p => p.key === 'templates'))
+  const { toc, html, detail } = article(pages.find(p => p.key === 'templates'))
   const ids = toc.filter(h => h.level === 2).map(h => h.id)
   const copyable = ids.slice(ids.indexOf('核心问题') + 1, ids.indexOf('内容贡献检查'))
   for (const name of ['项目成果记录', '导师面谈记录', '文献阅读卡', '招募队友', '答辩演练记录', '概念验证计划', '项目交接单']) {
     assert.ok(copyable.includes(name))
   }
-  for (const content of [html, home()]) assert.ok(content.includes(copyable.length + ' 份'))
+  for (const content of [html, detail]) assert.ok(content.includes(copyable.length + ' 份'))
 })

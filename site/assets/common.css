@@ -73,7 +73,7 @@ button,a,summary,input { touch-action:manipulation }
   position:absolute;
   left:-20px;
   top:calc(100% + 16px);
-  width:276px;
+  width:196px;
   padding:6px;
   background:var(--panel);
   border:1px solid var(--rule);
@@ -81,8 +81,6 @@ button,a,summary,input { touch-action:manipulation }
   box-shadow:0 12px 44px #0003;
 }
 .path-popover a { display:flex; align-items:center; justify-content:space-between; padding:10px 14px; border-radius:10px }
-.path-popover small { display:block; margin-top:3px; color:var(--muted); font-size:13px; font-weight:400; letter-spacing:0 }
-.path-popover a:last-child { color:var(--gold) }
 .path-popover .icon { width:15px; color:var(--muted) }
 .path-popover a:hover { background:var(--tint) }
 .top-links a:hover,summary:hover,.icon-button:hover,.drawer a:hover,.drawer a[aria-current] { color:var(--gold) }
