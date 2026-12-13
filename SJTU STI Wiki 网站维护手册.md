@@ -4,7 +4,7 @@ tags:
   - sjtu-sti-wiki
   - 网站维护
 created: 2026-08-30
-updated: 2026-12-12
+updated: 2026-12-14
 status: active
 source: "SJTU STI Wiki 当前仓库结构与发布流程"
 owner: 校团委科创协会
@@ -62,7 +62,7 @@ sensitivity: public
 
 | 文件或目录 | 用途 |
 | --- | --- |
-| `index.md` | 首屏文案和六项自查问题 |
+| `index.md` | 首屏文案、三类项目的成果和发刊词引言 |
 | `draft/*.md` | 面向学生的路径指南、资源地图、工具和案例索引 |
 | `SJTU STI Survival Manual 大纲.md` | 整本手册的内容框架 |
 | `SJTU STI Wiki 项目章程.md` | 项目使命、范围、角色和决策机制 |
@@ -85,12 +85,12 @@ sensitivity: public
 
 适合修改错别字、失效链接、简短说明和普通文章段落。
 
-1. 打开 [GitHub 仓库](https://github.com/RRRealCedric/SJTU-STI-Wiki)。
+1. 打开 [GitHub 仓库的发布分支](https://github.com/RRRealCedric/SJTU-STI-Wiki/tree/style_dev_2)。
 2. 找到需要修改的 `.md` 文件。
 3. 点击右上角铅笔图标进入编辑。
 4. 修改内容，并检查右侧 Preview。
 5. 在提交说明中写清修改目的，例如 `docs: update PRP application link`。
-6. 创建新分支和 Pull Request，不直接绕过审核修改 `main`。
+6. 创建新分支并向发布分支 `style_dev_2` 提交 Pull Request。
 7. 由内容编辑检查来源、脱敏和格式，科协老师批准后合并。
 8. 合并后等待 GitHub Actions 完成，确认公网页面更新。
 
@@ -156,18 +156,19 @@ headline:
   - 科研、竞赛、创业，
   - 从哪里开始？
 intro:
-  - 从联系导师、组队参赛到验证用户需求，
-  - 这里有入门指南、校内项目入口和实用模板。
+  - 从联系导师、组队参赛到试做第一个产品，
+  - 这里有交大项目入口、真实案例和实用模板。
 ```
 
 保留正式名称。首屏要让初次来访的同学看懂能查什么，修改后检查手机上的断句。
 
 ### 首页正文
 
-1. 在 `index.md` 的 `principles` 中编辑自觉、自知、自洽。每组保留两个问题。
-2. 在 `site/catalog.mjs` 中编辑入门指南、资源与模板的 `label` 和 `detail`。
-3. 在 `site/home.mjs` 的 `quick` 中维护常用模板，名称要和模板库的二级标题一致。
-4. 知识来源、经验边界与贡献说明见 [[SJTU STI Wiki 首页]]，可从“资源与模板”中的“关于手册”进入。
+1. 在 `index.md` 的 `outcomes` 里编辑三类成果。每项第一行写学生能做出的作品，第二行写后续可能获得的反馈、学分或订单。每行点击后进入对应指南的“项目成果”一节。
+2. `message` 是成果下方的短句。“读发刊词”链接到[[SJTU STI Survival Manual 大纲#00 发刊词：为什么我们需要一份科创生存手册|发刊词]]，改动该标题后也要更新 `site/catalog.mjs` 里的 `preface`。
+3. 在 `site/catalog.mjs` 中编辑入门指南、资源与模板的 `label` 和 `detail`。
+4. 在 `site/home.mjs` 的 `quick` 中维护常用模板，名称要和模板库的二级标题一致。
+5. 知识来源、经验边界与贡献说明见 [[SJTU STI Wiki 首页]]，可从“资源与模板”中的“关于手册”进入。
 
 涉及区块增删、顺序变化或标签调整时，必须检查桌面端和手机端。
 
@@ -212,7 +213,7 @@ sensitivity: public
 
 ```markdown
 [[工具与模板库]]
-[[工具与模板库#路径选择卡]]
+[[工具与模板库#项目成果记录]]
 [[科研路径：从进入实验室到形成学术资产|科研路径]]
 ```
 
@@ -296,7 +297,7 @@ sensitivity: public
 推荐流程：
 
 ```text
-提出修改 → 编辑与来源检查 → 本地构建 → 老师批准 → 合并 main → 自动部署 → 公网复核
+提出修改 → 编辑与来源检查 → 本地构建 → 老师批准 → 合并到 style_dev_2 → 自动部署 → 公网复核
 ```
 
 ### 提交前检查
@@ -319,7 +320,7 @@ git commit -m "docs: 简要说明修改内容"
 git push -u origin 当前分支名
 ```
 
-在 GitHub 创建 Pull Request，完成审核后合并到 `main`。合并会触发 `.github/workflows/deploy.yml`，通常数分钟内更新公网网站。
+在 GitHub 创建 Pull Request，完成审核后合并到 `style_dev_2`。推送到这个分支会触发 `.github/workflows/deploy.yml`，自动构建和发布网站。
 
 ### 发布后检查
 
@@ -348,7 +349,7 @@ git push -u origin 当前分支名
 
 ### 本地正常，公网没有更新
 
-检查 GitHub Actions 是否成功、修改是否已经合并到 `main`，以及 Pages 是否仍使用 GitHub Actions 作为发布来源。
+检查 GitHub Actions 是否成功、修改是否已经进入 `style_dev_2`，以及 Pages 是否仍使用 GitHub Actions 作为发布来源。
 
 ### 手机出现横向滚动
 

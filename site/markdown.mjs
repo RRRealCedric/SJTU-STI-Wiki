@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { basename, posix } from 'node:path'
 import MarkdownIt from 'markdown-it'
 import { parse } from 'yaml'
-import { base, pages, titles, headings as sectionNames, sectionAliases, shortcuts } from './catalog.mjs'
+import { base, pages, titles, headings as sectionNames, sectionAliases, oldAnchors, shortcuts } from './catalog.mjs'
 
 const md = new MarkdownIt({ linkify: true })
 export const escape = md.utils.escapeHtml
@@ -47,6 +47,13 @@ md.inline.ruler.before('link', 'wikilink', (state, silent) => {
 
 md.renderer.rules.table_open = () => '<div class="table-wrap" tabindex="0"><table>'
 md.renderer.rules.table_close = () => '</table></div>'
+md.renderer.rules.heading_open = (tokens, i, options, page, renderer) => {
+  const previous = oldAnchors[page.key]?.[tokens[i].attrGet('id')] || []
+  const bookmarks = [previous].flat().map(id =>
+    `<span id="${escape(id)}" class="bookmark" aria-hidden="true"></span>`
+  )
+  return renderer.renderToken(tokens, i, options) + bookmarks.join('')
+}
 
 function prepareLink(token, file) {
   const href = token.attrGet('href')

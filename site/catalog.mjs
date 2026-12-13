@@ -1,17 +1,18 @@
 export const base = '/SJTU-STI-Wiki/'
 export const repo = 'https://github.com/RRRealCedric/SJTU-STI-Wiki'
+export const branch = 'style_dev_2'
 export const origin = 'https://rrrealcedric.github.io'
 
 // Explicit publication list. Use stable keys for links in the site templates.
 export const sections = [
-  { label: '从这里开始', pages: [
-    { key: 'start', label: '我适合做科创吗？', file: 'draft/开始之前：我是否需要做科创' },
-    { key: 'outline', label: '手册完整大纲', file: 'SJTU STI Survival Manual 大纲' },
+  { label: '手册导览', pages: [
+    { key: 'overview', label: '关于手册', file: 'draft/SJTU STI Wiki 首页' },
+    { key: 'outline', label: '发刊词与手册大纲', aliases: ['手册完整大纲'], file: 'SJTU STI Survival Manual 大纲' },
   ] },
   { label: '入门指南', pages: [
-    { key: 'research', label: '本科科研', aliases: ['科研', '科研路径', '进实验室'], detail: '选课题、联系导师、做第一次汇报', file: 'draft/科研路径：从进入实验室到形成学术资产' },
-    { key: 'competition', label: '科创竞赛', aliases: ['竞赛', '创赛', '比赛', '创赛路径'], detail: '选比赛、组队、准备答辩', file: 'draft/创赛路径：从想法到可评审项目' },
-    { key: 'startup', label: '创业实践', aliases: ['创业', '创业路径'], detail: '访谈用户、试用原型、申请项目支持', file: 'draft/创业路径：从想法到真实验证' },
+    { key: 'research', label: '本科科研', aliases: ['科研', '科研路径', '进实验室'], detail: '联系导师、进组、结题', file: 'draft/科研路径：从进入实验室到形成学术资产' },
+    { key: 'competition', label: '科创竞赛', aliases: ['竞赛', '创赛', '比赛', '创赛路径'], detail: '查赛制、找队友、准备答辩', file: 'draft/创赛路径：从想法到可评审项目' },
+    { key: 'startup', label: '创业实践', aliases: ['创业', '创业路径'], detail: '访谈用户、做原型、安排试用', file: 'draft/创业路径：从想法到真实验证' },
   ] },
   { label: '资源与模板', pages: [
     { key: 'map', label: '项目与赛事', detail: '查 PRP、大创、比赛和校内资源', file: 'draft/交大科创资源地图' },
@@ -20,7 +21,6 @@ export const sections = [
     { key: 'cases', label: '交大项目实例', aliases: ['案例', '棱镜案例库', '案例收录说明'], detail: '从进组到创业，读四段交大学生经历', file: 'draft/棱镜案例库' },
   ] },
   { label: '项目与治理', pages: [
-    { key: 'overview', label: '关于手册', file: 'draft/SJTU STI Wiki 首页' },
     { key: 'charter', label: '项目章程', file: 'SJTU STI Wiki 项目章程' },
     { key: 'standards', label: '内容模型与编辑规范', file: 'SJTU STI Wiki 内容模型与编辑规范' },
     { key: 'manual', label: '网站维护手册', file: 'SJTU STI Wiki 网站维护手册' },
@@ -34,17 +34,34 @@ export const tools = sections[2].pages
 
 // Public labels can change without invalidating links to the original notes.
 export const templateNames = {
-  '路径选择卡': '方向自查表',
   '导师联系邮件骨架': '导师邮件模板',
   '周报骨架': '周报模板',
   '答辩问题库': '答辩题库',
   '用户问题访谈': '用户访谈提纲',
 }
-export const compare = link('start','第三步-选择路径')
+export const preface = link('outline', '_00-发刊词-为什么我们需要一份科创生存手册')
+
+// Bookmark targets only. Former titles stay out of the outline and search.
+export const oldAnchors = {
+  overview: { '项目成果': '三条路径不是等级' },
+  research: { '项目成果': '适合谁' },
+  competition: { '项目成果': '适合谁' },
+  startup: { '项目成果': '适合谁' },
+  templates: { '项目成果记录': '路径选择卡' },
+  outline: {
+    '_01-项目成果与常用入口': [
+      '_01-总论-科创不是一条路-而是三种游戏', '_1-1-三种游戏的底层规则',
+      '_1-2-三种路径的收益与代价', '_1-3-我应该选择哪条路',
+    ],
+    '_1-4-校内项目与资源': '_1-4-交大科创的真实结构',
+    '_1-5-学生经历与作品': '_1-5-如何使用这本手册',
+    '_1-6-常用模板': '_1-6-快速行动入口',
+  },
+}
 
 // Display titles use student-facing terms. IDs and search aliases keep the original wording.
 export const titles = {
-  start: '我适合做科创吗？',
+  outline: '发刊词与手册大纲',
   research: '本科科研入门',
   competition: '科创竞赛入门',
   startup: '创业实践入门',
@@ -56,22 +73,13 @@ export const titles = {
 }
 export const headings = {
   templates: templateNames,
-  start: {
-    '核心问题': '从一个问题开始',
-    '先给结论': '先给自己两周',
-    '第二步：检查约束': '第二步：盘点时间和资源',
-    '第三步：选择路径': '科研、竞赛和创业怎么选？',
-    '科研更适合': '本科科研 · 比较两场活动的到场率',
-    '创赛更适合': '科创竞赛 · 做一套候补方案',
-    '创业验证更适合': '创业实践 · 找一个社团试用',
-    '潜在风险': '什么时候该调整安排？',
-  },
   research: {
     '核心问题': '第一次读组里的论文',
+    '项目成果': '本科科研能留下什么？',
     '先给结论': '和导师约好第一次汇报',
     '1. 认路：科研在做什么': '1. 本科生可以做哪些研究任务？',
-    '2. 官方入口': '2. 见习、PRP 和自主选题怎么选？',
-    '3. 入场：方向、导师与课题': '3. 怎么选方向、找导师？',
+    '2. 官方入口': '2. 暑期见习、PRP 与自主选题',
+    '3. 入场：方向、导师与课题': '3. 怎么找导师、联系课题组？',
     '4. 执行：跑通第一个任务': '4. 进组后怎么完成第一个任务？',
     '把任务写成可检查形式': '怎样算复现了论文里的图？',
     '每周循环': '每周怎么准备组会？',
@@ -80,6 +88,7 @@ export const headings = {
   },
   competition: {
     '核心问题': '报名前先看哪几条？',
+    '项目成果': '一场比赛能留下什么？',
     '先给结论': '拿着作品读规则',
     '1. 认路：赛事不是同一种游戏': '1. 各类比赛看重什么？',
     '2. 选赛：建立赛事匹配表': '2. 怎么选适合项目的比赛？',
@@ -92,6 +101,7 @@ export const headings = {
   },
   startup: {
     '核心问题': '从第一位使用者开始',
+    '项目成果': '产品交给用户之后，能得到什么？',
     '先给结论': '请对方演示一次',
     '1. 区分四种状态': '1. 你的项目做到哪一步了？',
     '2. 官方入口': '2. 交大有哪些课程、经费和场地？',
@@ -133,13 +143,15 @@ export const headings = {
   overview: {
     '核心问题': '手册能帮你做什么？',
     '这是什么': '谁在维护手册？',
-    '三条路径不是等级': '同一个问题，三种做法',
-    '后续行动': '这周就能试的一件事',
+    '后续行动': '还有什么想了解的？',
   },
 }
 
 // Students often search for an abbreviation instead of the official project name.
 export const sectionAliases = {
+  outline: {
+    '00 发刊词：为什么我们需要一份科创生存手册': ['发刊词'],
+  },
   map: {
     '本科生研究计划（PRP）管理平台': ['PRP', 'PRP报名', 'PRP选题', 'PRP学分'],
     '暑期本科生科研见习': ['暑期见习', '暑研', '暑期科研', '科研见习'],
@@ -154,8 +166,11 @@ export const sectionAliases = {
     '学生事务与个人支持': ['生涯咨询', '心理咨询', '一门式'],
   },
   research: {
+    '项目成果': ['科研成果', '科研产出'],
     '6. 复盘、转向与退出': ['退选', '退出', 'PRP退出', '退组'],
   },
+  competition: { '项目成果': ['竞赛成果', '参赛作品', '比赛成果'] },
+  startup: { '项目成果': ['创业成果', '试用反馈', '第一笔订单'] },
   skills: {
     '1. 信息检索与来源判断': ['查论文', '找文献', '文献检索'],
   },
@@ -163,7 +178,7 @@ export const sectionAliases = {
 
 // Shortcuts point at the actual instructions in each note.
 export const shortcuts = {
-  start: [['明确目标', '第一步-明确目标'], ['盘点时间', '第二步-检查约束'], ['比较三个方向', '第三步-选择路径']],
+  overview: [['项目成果', '项目成果'], ['常用入口', '从这里开始'], ['参与贡献', '如何参与']],
   research: [['查 PRP', '_2-官方入口'], ['找导师', '_3-入场-方向、导师与课题'], ['进组后做什么', '_4-执行-跑通第一个任务']],
   competition: [['选比赛', '_2-选赛-建立赛事匹配表'], ['组队分工', '_5-组织-组队与推进'], ['准备答辩', '_6-表达-材料、ppt-与答辩']],
   startup: [['访谈用户', '_3-验证问题'], ['做原型', '_4-验证方案'], ['验证需求', '_5-定义有效证据']],

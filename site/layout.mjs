@@ -1,18 +1,19 @@
-import { base, origin, repo, sections, pages, paths, link, compare, shortcuts } from './catalog.mjs'
+import { base, origin, repo, branch, sections, pages, paths, link, preface, shortcuts } from './catalog.mjs'
 import { escape } from './markdown.mjs'
 import { icon, mark } from './icons.mjs'
 
-const github = `<a class="icon-button" aria-label="GitHub 仓库" href="${repo}" target="_blank" rel="noopener">${icon('github')}</a>`
+const source = `${repo}/tree/${branch}`
+const github = `<a class="icon-button" aria-label="GitHub 仓库" href="${source}" target="_blank" rel="noopener">${icon('github')}</a>`
 const search = `<button class="search-button" data-search aria-label="搜索手册" aria-keyshortcuts="Meta+k Control+k" aria-haspopup="dialog">
   ${icon('search')}<span>搜索手册</span><kbd>⌘ K</kbd></button>`
 
 function header(home) {
   const list = `<nav class="top-links" aria-label="主导航">
-    <a href="${base}#six-principles">开始前自查</a>
+    <a href="${preface}">发刊词</a>
     <details class="path-menu"><summary>入门指南 ${icon('caret')}</summary>
       <div class="path-popover">
         ${paths.map(p => `<a href="${link(p.key)}"><span>${p.label}<small>${p.detail}</small></span>${icon('next')}</a>`).join('')}
-        <a href="${compare}">比较三个方向 ${icon('next')}</a>
+        <a href="${base}#outcomes">项目成果 ${icon('next')}</a>
       </div>
     </details>
     <a href="${link('map')}">项目与赛事</a>
@@ -72,7 +73,7 @@ export function layout({ title, file = '', key, content, home = false }) {
   ${process.argv.includes('--dev') ? `<script>new EventSource('${base}__reload').onmessage=()=>location.reload()</script>` : ''}
   ${header(home)}
   ${content}
-  ${drawer('menu', '手册目录', `<a href="${compare}">科研、竞赛和创业怎么选？</a>${directory(key)}<a href="${repo}">GitHub ${icon('diagonal')}</a>`)}
+  ${drawer('menu', '手册目录', `<a href="${base}#outcomes">项目成果</a>${directory(key)}<a href="${source}">GitHub ${icon('diagonal')}</a>`)}
   <dialog id="finder" aria-label="搜索手册">
     <div class="query">${icon('search')}<input type="search" placeholder="搜导师邮件、PRP、答辩…" aria-label="搜索手册" autocomplete="off" autofocus>
       <button data-close aria-label="关闭搜索">${icon('close')}</button></div>
@@ -103,7 +104,7 @@ export function reader(page) {
         <div class="breadcrumb"><a href="${base}">手册</a><span>/</span>${group.label}</div>
         <div class="prose" data-page="${page.key}">${jumps ? page.html.replace('</h1>', '</h1>' + jumps) : page.html}</div>
         <footer>
-          <div class="edit"><a href="${repo}/edit/main/${encodeURI(page.file)}.md" target="_blank" rel="noopener">在 GitHub 上编辑此页 ${icon('diagonal')}</a>
+          <div class="edit"><a href="${repo}/edit/${branch}/${encodeURI(page.file)}.md" target="_blank" rel="noopener">在 GitHub 上编辑此页 ${icon('diagonal')}</a>
             ${page.updated ? `<span>更新于 ${escape(page.updated)}</span>` : ''}</div>
           <nav class="turn">${turn(pages[index - 1], '上一篇')}${turn(pages[index + 1], '下一篇')}</nav>
           <p>由上海交通大学校团委科创协会维护${page.key === 'overview' ? ' · 页面设计与内容经 AI 辅助润色' : ''}</p>

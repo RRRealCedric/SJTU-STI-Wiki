@@ -62,6 +62,7 @@
 article { width:100%; min-width:0; max-width:790px; justify-self:center; overflow-wrap:anywhere }
 .prose { font-size:16px; line-height:1.95; letter-spacing:.016em; color:color-mix(in srgb,var(--ink) 91%,var(--bg)) }
 .prose :is(h1,h2,h3,h4) { font-family:var(--display); font-weight:640; line-height:1.5; color:var(--ink); text-wrap:pretty; position:relative }
+.prose .bookmark { position:absolute; top:0; left:0 }
 .prose h1 { font-size:clamp(28px,2.32vw,36px); letter-spacing:.015em; text-wrap:balance; padding-bottom:24px; border-bottom:1px solid var(--rule) }
 .prose h1:has(+.steps) { padding-bottom:6px; border-bottom:0 }
 .steps { display:flex; flex-wrap:wrap; column-gap:clamp(14px,2vw,30px); border-bottom:1px solid var(--rule); padding-bottom:14px }

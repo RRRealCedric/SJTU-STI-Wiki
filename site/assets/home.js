@@ -159,5 +159,7 @@ document.addEventListener('visibilitychange',() => {
 addEventListener('scroll',() => { if (!flow) request() },{passive:true})
 addEventListener('resize',resize)
 reduced.addEventListener('change',resize)
+// Keep bookmarks to the original second scene following its replacement.
+if (location.hash === '#six-principles') history.replaceState(history.state, '', '#outcomes')
 init()
 if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView()
