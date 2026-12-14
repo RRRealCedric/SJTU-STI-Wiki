@@ -4,6 +4,7 @@ import { base, origin, pages } from './catalog.mjs'
 import { article } from './markdown.mjs'
 import { layout, reader } from './layout.mjs'
 import { home } from './home.mjs'
+import { siteField } from './home-copy.mjs'
 import { mark } from './icons.mjs'
 
 const docs = pages.map(article)
@@ -38,10 +39,10 @@ for (const [name, html] of routes) emit((name || 'index') + '.html', html)
 // Keep bookmarks to the retired self-check pointing at the handbook's principles.
 const principles = base + '#principles'
 emit('draft/开始之前：我是否需要做科创.html', `<!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><title>我们的主张 · SJTU STI Wiki</title>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>${siteField('principlesTitle')} · ${siteField('titleTemplate')}</title>
 <meta name="robots" content="noindex"><link rel="canonical" href="${origin}${principles}">
 <meta http-equiv="refresh" content="0;url=${principles}"></head>
-<body><a href="${principles}">我们的主张</a></body></html>`)
+<body><a href="${principles}">${siteField('principlesTitle')}</a></body></html>`)
 emit('404.html', layout({ file: '404', title: '页面未找到', content: `<main id="main" class="missing"><h1>页面未找到</h1><a href="${base}">回到首页</a></main>` }))
 emit('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${[...routes.keys()].map(path =>

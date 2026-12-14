@@ -1,59 +1,59 @@
-import { paths, tools, link, preface, templateNames } from './catalog.mjs'
-import { readNote, escape } from './markdown.mjs'
+import { paths, tools, link, preface, homeLinks, quickTemplates } from './catalog.mjs'
+import { homeCopy } from './home-copy.mjs'
 import { layout } from './layout.mjs'
 import { icon } from './icons.mjs'
 
-export function home() {
-  const { data } = readNote('index')
-  const quick = ['导师联系邮件骨架', '周报骨架', '赛事匹配表', '答辩问题库', '用户问题访谈', '项目成果记录']
+export function home(data) {
+  const { field, lines, pair } = homeCopy(data)
+  const principles = ['principle1', 'principle2', 'principle3'].map(pair)
   const stops = [
-    ['top', '首页', 0], ['principles', '我们的主张', 2.45],
-    ['paths', '入门指南', 10.75], ['home-links-title', '资源与模板', 18],
+    ['top', field('homeLabel'), 0], ['principles', field('principlesTitle'), 2.45],
+    ['paths', field('guidesTitle'), 10.75], ['home-links-title', field('resourcesTitle'), 18],
   ]
   const anchors = stops.map(([, , stop]) => `<div style="--stop:${stop}"></div>`)
 
-  return layout({ title: data.title, home: true, content: `
+  return layout({ home: true, field, content: `
   <div id="track" aria-hidden="true">${anchors.join('')}</div>
   <main id="main">
     <canvas id="fibres" aria-hidden="true"></canvas>
     <div id="stage">
-      <section id="top" class="scene hero" aria-label="${escape(data.title)}">
-        <p class="eyebrow">${escape(data.title)}</p>
-        <h1>${data.headline.map(line => `<span>${escape(line)}</span>`).join(' ')}</h1>
-        <p class="intro">${data.intro.map(escape).join('<br>')}</p>
+      <section id="top" class="scene hero" aria-label="${field('title')}">
+        <p class="eyebrow">${field('title')}</p>
+        <h1>${lines('headline').map(line => `<span>${line}</span>`).join(' ')}</h1>
+        <p class="intro">${lines('intro').join('<br>')}</p>
         <div class="hero-links">
-          <a class="pill primary" href="#paths">查看入门指南 <span>${icon('next')}</span></a>
-          <a class="pill secondary" href="#home-links-title">${icon('book')} 资源与模板</a>
+          <a class="pill primary" href="#paths">${field('primaryButton')} <span>${icon('next')}</span></a>
+          <a class="pill secondary" href="#home-links-title">${icon('book')} ${field('secondaryButton')}</a>
         </div>
       </section>
 
-      <section id="principles" class="scene principles" aria-label="我们的主张">
-        <dl>${data.principles.map(([word, question]) =>
-          `<div><dt>${escape(word)}</dt><dd>${escape(question)}</dd></div>`
+      <section id="principles" class="scene principles" aria-label="${field('principlesTitle')}">
+        <dl>${principles.map(([word, question]) =>
+          `<div><dt>${word}</dt><dd>${question}</dd></div>`
         ).join('')}</dl>
-        <a class="text-link" href="${preface}">读发刊词 ${icon('next')}</a>
+        <a class="text-link" href="${preface}">${field('prefaceLink')} ${icon('next')}</a>
       </section>
 
-      <section id="paths" class="scene journeys" aria-label="入门指南">
-        <h2>入门指南</h2>
-        <nav>${paths.map(p => `<a href="${link(p.key)}"><strong>${p.label}</strong>${icon('diagonal')}</a>`).join('')}</nav>
-        <a class="text-link" href="${link('cases', '案例索引')}">看交大学生做过的项目 ${icon('next')}</a>
+      <section id="paths" class="scene journeys" aria-label="${field('guidesTitle')}">
+        <h2>${field('guidesTitle')}</h2>
+        <nav>${paths.map(p => `<a href="${link(p.key)}"><strong>${field(p.key)}</strong>${icon('diagonal')}</a>`).join('')}</nav>
+        <a class="text-link" href="${homeLinks.casesLink}">${field('casesLink')} ${icon('next')}</a>
       </section>
 
-      <section id="home-links-title" class="scene desk" aria-label="资源与模板">
-        <div class="desk-bar"><h2>资源与模板</h2><a class="text-link" href="${link('overview')}">关于手册 ${icon('next')}</a></div>
+      <section id="home-links-title" class="scene desk" aria-label="${field('resourcesTitle')}">
+        <div class="desk-bar"><h2>${field('resourcesTitle')}</h2><a class="text-link" href="${link('overview')}">${field('overview')} ${icon('next')}</a></div>
         <nav class="tool-list">${tools.map(p => `<a href="${link(p.key)}">
-          ${icon(p.key)}<strong>${p.label}</strong>${icon('diagonal')}</a>`).join('')}
+          ${icon(p.key)}<strong>${field(p.key)}</strong>${icon('diagonal')}</a>`).join('')}
         </nav>
-        <nav class="quick" aria-label="常用模板">${quick.map(label => `<a href="${link('templates', label)}">${templateNames[label] || label}</a>`).join('')}</nav>
-        <footer><span>由上海交通大学校团委科创协会维护</span><a href="${link('readme', '参与贡献')}">参与贡献 ${icon('next')}</a></footer>
+        <nav class="quick" aria-label="${field('quickTitle')}">${Object.entries(quickTemplates).map(([key, anchor]) => `<a href="${link('templates', anchor)}">${field(key)}</a>`).join('')}</nav>
+        <footer><span>${field('credit')}</span><a href="${homeLinks.readme}">${field('readme')} ${icon('next')}</a></footer>
       </section>
     </div>
 
     <div class="transport">
-      <a class="advance" href="#${stops[1][0]}"><span>${icon('down')}</span><b>${stops[1][1]}</b></a>
-      <nav aria-label="首页进度">${stops.map(([id, label]) => `<a aria-label="${label}" title="${label}" href="#${id}"></a>`).join('')}</nav>
-      <button class="motion" aria-label="暂停动画" aria-pressed="false">${icon('pause')}${icon('play')}</button>
+      <a class="advance" href="#${stops[1][0]}" data-back="${field('backToTop')}"><span>${icon('down')}</span><b>${stops[1][1]}</b></a>
+      <nav aria-label="${field('progressLabel')}">${stops.map(([id, label]) => `<a aria-label="${label}" title="${label}" href="#${id}"></a>`).join('')}</nav>
+      <button class="motion" aria-label="${field('pauseAnimation')}" data-play="${field('playAnimation')}" aria-pressed="false">${icon('pause')}${icon('play')}</button>
     </div>
   </main>` })
 }

@@ -10,6 +10,7 @@ const scenes = [...document.querySelectorAll('.scene')]
 const nav = [...document.querySelectorAll('.transport nav a')]
 const advance = document.querySelector('.advance')
 const motion = document.querySelector('.motion')
+const pauseLabel = motion.getAttribute('aria-label')
 const reduced = matchMedia('(prefers-reduced-motion: reduce)')
 const flat = matchMedia('(max-height:540px), (max-height:610px) and (orientation:landscape)')
 const gl = canvas.getContext('webgl2', { antialias:false, alpha:false, depth:false, stencil:false })
@@ -87,7 +88,7 @@ function progress(index) {
   const end = index === 3
   advance.classList.toggle('last',end)
   advance.href = nav[(index + 1) % nav.length].href
-  advance.querySelector('b').textContent = end ? '返回顶部' : nav[index + 1].title
+  advance.querySelector('b').textContent = end ? advance.dataset.back : nav[index + 1].title
 }
 
 function tick(now) {
@@ -139,7 +140,7 @@ motion.addEventListener('click', () => {
   paused = !paused
   root.classList.toggle('paused',paused)
   motion.setAttribute('aria-pressed',String(paused))
-  motion.setAttribute('aria-label',paused ? '播放动画' : '暂停动画')
+  motion.setAttribute('aria-label',paused ? motion.dataset.play : pauseLabel)
   previous = 0
   request()
 })

@@ -62,7 +62,7 @@ sensitivity: public
 
 | 文件或目录 | 用途 |
 | --- | --- |
-| `index.md` | 首屏文案、三类项目的成果和发刊词引言 |
+| `index.md` | 首页四屏文案、导航、翻屏提示和动画按钮 |
 | `draft/*.md` | 面向学生的路径指南、资源地图、工具和案例索引 |
 | `SJTU STI Survival Manual 大纲.md` | 整本手册的内容框架 |
 | `SJTU STI Wiki 项目章程.md` | 项目使命、范围、角色和决策机制 |
@@ -73,7 +73,7 @@ sensitivity: public
 | 文件或目录 | 用途 |
 | --- | --- |
 | `site/catalog.mjs` | 公开文章清单、栏目顺序、站点路径和仓库地址 |
-| `site/home.mjs`、`site/layout.mjs` | 首页、导航和阅读页模板 |
+| `site/home-copy.mjs`、`site/home.mjs`、`site/layout.mjs` | 检查首页字段，生成首页、导航和阅读页 |
 | `site/markdown.mjs` | 解析 Obsidian `[[双链]]`、标题、提示块和搜索内容 |
 | `site/build.mjs` | 校验站内链接，生成静态网页、搜索索引及站点地图 |
 | `site/assets/` | 随网站发布的 CSS 和浏览器脚本 |
@@ -144,33 +144,24 @@ npm run docs:build
 
 ## 如何修改首页文案
 
-首页文字集中在 `index.md` 和 `site/home.mjs`，栏目名称由 `site/catalog.mjs` 统一提供。
+在 Obsidian 打开仓库根目录的 `index.md`，直接改属性值。切到源码模式可以看到按屏分组的注释。保留属性名和列表结构，按钮改名后仍指向原来的页面或章节。
 
 ### 首屏文案
 
-在 `index.md` 开头的 YAML 中修改标题与导语。两者各写两行，按语意断句。
-
-```yaml
-title: 交大科创生存手册
-headline:
-  - 科研、竞赛、创业，
-  - 从哪里开始？
-intro:
-  - 从联系导师、组队参赛到试做第一个产品，
-  - 这里有前辈真实经验、资源索引和实用模板。
-```
-
-保留正式名称。首屏要让初次来访的同学看懂能查什么，修改后检查手机上的断句。
+`title` 是手册名。`headline` 和 `intro` 各有两项，按屏幕上的两行填写。两个按钮分别用 `primaryButton` 和 `secondaryButton`。
 
 ### 首页正文
 
-1. 第二屏保留“自知、自觉、自洽”。在 `index.md` 的 `principles` 里改每行右侧的问题，具体成果写在对应指南里。
-2. “读发刊词”直达[[SJTU STI Survival Manual 大纲#00 发刊词：为什么我们需要一份科创生存手册|发刊词]]。改动发刊词标题时，同步更新 `site/catalog.mjs` 里的 `preface`。
-3. 入门指南和资源入口只显示 `site/catalog.mjs` 中的 `label`。`detail` 用于搜索匹配和结果摘要。
-4. 在 `site/home.mjs` 的 `quick` 中维护常用模板，名称要和模板库的二级标题一致。
-5. 知识来源、经验边界与贡献说明见 [[SJTU STI Wiki 首页]]，可从“资源与模板”中的“关于手册”进入。
+| 位置 | 对应属性 |
+| --- | --- |
+| 第二屏 | `principle1` 到 `principle3` 各填一个关键词和一个问题，依次对应自知、自觉、自洽。`prefaceLink` 通往[[SJTU STI Survival Manual 大纲#00 发刊词：为什么我们需要一份科创生存手册\|发刊词]]。 |
+| 第三屏 | `guidesTitle` 是标题，`research`、`competition`、`startup` 是三个指南入口，`casesLink` 是下方的案例链接。 |
+| 第四屏 | `resourcesTitle` 和 `overview` 在顶部。`map`、`templates`、`skills`、`cases` 对应四个资源入口。`quickEmail` 到 `quickRecord` 对应六个模板。`credit` 和 `readme` 在页脚。 |
+| 共用文字 | 翻屏提示跟随各屏标题。`backToTop`、`pauseAnimation`、`playAnimation` 控制按钮文字。末尾一组属性用于全站导航和搜索。 |
 
-涉及区块增删、顺序变化或标签调整时，必须检查桌面端和手机端。
+例如，只想改导师邮件模板的入口名称，编辑 `quickEmail` 即可。要改跳转目标，才需要调整 `site/catalog.mjs` 的 `quickTemplates`。改[[SJTU STI Wiki 首页|关于手册]]的正文请打开 `draft/SJTU STI Wiki 首页.md`。
+
+运行 `npm run docs:dev` 预览，检查桌面端和手机端的断行。提交前运行 `npm test` 和 `npm run docs:build`。如果漏填了某项，报错会指出 `index.md` 里的属性名。
 
 ## 如何修改普通文章
 

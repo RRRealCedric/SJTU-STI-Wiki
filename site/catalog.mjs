@@ -41,6 +41,20 @@ export const templateNames = {
 }
 export const preface = link('outline', '_00-发刊词-为什么我们需要一份科创生存手册')
 
+// Display names in index.md are independent of the original note anchors.
+export const homeLinks = {
+  casesLink: link('cases', '案例索引'),
+  readme: link('readme', '参与贡献'),
+}
+export const quickTemplates = {
+  quickEmail: '导师联系邮件骨架',
+  quickWeekly: '周报骨架',
+  quickMatch: '赛事匹配表',
+  quickDefense: '答辩问题库',
+  quickInterview: '用户问题访谈',
+  quickRecord: '项目成果记录',
+}
+
 // Bookmark targets only. Former titles stay out of the outline and search.
 export const oldAnchors = {
   overview: { '项目成果': '三条路径不是等级' },

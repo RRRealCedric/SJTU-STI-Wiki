@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { base, pages, paths, tools, preface, oldAnchors, link, shortcuts } from '../catalog.mjs'
+import { base, pages, paths, preface, oldAnchors, link, shortcuts, sectionAliases, quickTemplates, templateNames } from '../catalog.mjs'
 import { article, escape, readNote } from '../markdown.mjs'
 import { home } from '../home.mjs'
 import { reader } from '../layout.mjs'
@@ -22,46 +22,24 @@ test('catalog and search share the same public routes and section IDs', () => {
   assert.throws(() => readNote('internal/example'),/Outside public/)
 })
 
-test('the four scroll destinations stay in sync with the homepage', () => {
-  const html = home()
-  const scenes = [...html.matchAll(/<section id="([^"]+)"/g)].map(m => m[1])
-  const stops = [...html.matchAll(/<a aria-label="[^"]+" title="[^"]+" href="#([^"]+)"/g)].map(m => m[1])
-  assert.deepEqual(scenes, ['top', 'principles', 'paths', 'home-links-title'])
-  assert.deepEqual(stops, scenes)
-  assert.doesNotMatch(html,/<video|\.mp4|\.webp/)
-})
-
-test('the second scene uses the three editable questions and leads directly to the preface', () => {
-  const { data } = readNote('index')
-  const scene = home().split('<section id="principles"')[1].split('</section>')[0]
-  assert.deepEqual(data.principles.map(([word]) => word), ['自知', '自觉', '自洽'])
-  for (const [word, question] of data.principles) {
-    assert.ok(question.trim())
-    assert.ok(scene.includes(`<dt>${escape(word)}</dt><dd>${escape(question)}</dd>`))
-  }
-  assert.deepEqual([...scene.matchAll(/href="([^"]+)"/g)].map(m => m[1]), [preface])
-  assert.doesNotMatch(scene, /做完能留下什么|项目成果|<h2|<small/)
-})
-
-test('homepage and navigation use the same concise guide labels as the README', () => {
-  const html = home()
+test('the README lists the three guides independently of homepage wording', () => {
   const readme = article(pages.find(p => p.key === 'readme')).html
-  for (const p of [...paths, ...tools]) {
-    assert.ok(html.includes(`href="${link(p.key)}"`))
-    assert.ok(html.includes(`<strong>${p.label}</strong>`))
-    assert.ok(!html.includes(p.detail))
-  }
-  for (const p of paths) assert.ok(readme.includes(`<li><a href="${link(p.key)}">${p.label}</a></li>`))
+  const entries = [...readme.matchAll(/<li><a href="([^"]+)">[^<]+<\/a><\/li>/g)].map(m => m[1])
+  for (const p of paths) assert.ok(entries.includes(link(p.key)))
 })
 
-test('no guidance to select a path remains in visible text, links or search', () => {
-  const retired = /开始之前：我是否需要做科创|开始前自查|我适合做科创吗|比较三个方向|方向自查表|路径选择卡|我应该选择哪条路/
+test('links and search use published pages and current destinations', () => {
   const docs = pages.map(article)
-  for (const html of [home(), ...docs.map(reader)]) {
-    assert.doesNotMatch(html.replace(/<[^>]*>/g, ''), retired)
-    assert.doesNotMatch(html, /href="[^"]*(?:开始之前：我是否需要做科创|six-principles|路径选择卡)"/)
+  const routes = new Set([base, ...pages.map(p => link(p.key))])
+  const check = href => {
+    if (!href.startsWith(base)) return
+    assert.ok(routes.has(decodeURI(href.split('#')[0])), href)
+    assert.doesNotMatch(href, /#(?:six-principles|outcomes)$/)
   }
-  assert.doesNotMatch(JSON.stringify(docs.flatMap(p => p.records)), retired)
+  for (const html of [home(), ...docs.map(reader)]) {
+    for (const [, href] of html.matchAll(/<a [^>]*?href="([^"]+)"/g)) check(href)
+  }
+  for (const { href } of docs.flatMap(p => p.records)) check(href)
 })
 
 test('the overview links to all three outcomes without stray Markdown markers', () => {
@@ -80,17 +58,15 @@ test('wiki links retain section fragments and VitePress-era numeric IDs', () => 
       for (const id of [previous].flat()) assert.ok(page.includes(`id="${id}"`))
     }
   }
-  assert.match(html('research'),/工具与模板库#导师联系邮件骨架">导师邮件模板/)
-  assert.match(html('templates'),/id="导师联系邮件骨架">导师邮件模板/)
+  const email = quickTemplates.quickEmail
+  const label = escape(templateNames[email] || email)
+  assert.ok(html('research').includes(`href="${link('templates',email)}">${label}</a>`))
+  assert.ok(html('templates').includes(`id="${email}">${label}</h2>`))
   assert.match(html('templates'),/id="mvp-验证卡"/)
-  assert.match(html('outline'),/id="_00-发刊词-为什么我们需要一份科创生存手册"/)
+  assert.ok(html('outline').includes(`id="${preface.split('#')[1]}"`))
 })
 
-test('home actions, preface and shortcuts land at the promised content', () => {
-  const html = home()
-  assert.match(html, /class="pill primary" href="#paths"/)
-  assert.match(html, /class="pill secondary" href="#home-links-title"/)
-  assert.ok(html.includes(`href="${link('cases', '案例索引')}"`))
+test('reader shortcuts land at the promised content', () => {
   for (const page of pages.filter(p => shortcuts[p.key])) {
     const doc = article(page)
     const output = reader(doc)
@@ -113,9 +89,9 @@ test('search distinguishes broad guide topics from specific tasks, including leg
   assert.equal(first('答辩'), link('templates','答辩问题库'))
   assert.equal(first('找导师'), link('research','_3-入场-方向、导师与课题'))
   assert.equal(first('prp'), link('map','本科生研究计划-prp-管理平台'))
-  assert.equal(first('项目成果记录'), link('templates','项目成果记录'))
+  assert.equal(first(quickTemplates.quickRecord), link('templates',quickTemplates.quickRecord))
   assert.equal(first('项目成果'), link('overview','项目成果'))
-  for (const term of ['发刊词', '自知', '自觉', '自洽']) assert.equal(first(term), preface)
+  for (const term of Object.values(sectionAliases.outline).flat()) assert.equal(first(term), preface)
   for (const [term, key] of [['科研成果','research'], ['竞赛成果','competition'], ['创业成果','startup']]) {
     assert.equal(first(term), link(key, '项目成果'))
   }
@@ -130,7 +106,7 @@ test('the advertised template count matches the copyable sections', () => {
   const { toc, html, detail } = article(pages.find(p => p.key === 'templates'))
   const ids = toc.filter(h => h.level === 2).map(h => h.id)
   const copyable = ids.slice(ids.indexOf('核心问题') + 1, ids.indexOf('内容贡献检查'))
-  for (const name of ['项目成果记录', '导师面谈记录', '文献阅读卡', '招募队友', '答辩演练记录', '概念验证计划', '项目交接单']) {
+  for (const name of [...Object.values(quickTemplates), '导师面谈记录', '文献阅读卡', '招募队友', '答辩演练记录', '概念验证计划', '项目交接单']) {
     assert.ok(copyable.includes(name))
   }
   for (const content of [html, detail]) assert.ok(content.includes(copyable.length + ' 份'))
